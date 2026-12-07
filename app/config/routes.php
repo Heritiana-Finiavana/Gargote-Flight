@@ -52,6 +52,21 @@ $router->group('', function (Router $router) use ($app) {
 		Flight::unauthorized();
 	});
 
+	Flight::map('forbidden', function () use ($app) {
+		$app->response()->status(403);
+		http_response_code(403);
+
+		$app->render('errors/403', [], 'content');
+
+		$app->render('layouts/main', [
+			'title' => 'Accès refusé (403) — Gargote Manager'
+		]);
+	});
+
+	$router->get('/403', function () {
+		Flight::forbidden();
+	});
+
 	$router->get('/hello-world/@name', function ($name) {
 		echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
 	});
