@@ -6,6 +6,8 @@ use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
 
+session_start();
+
 /*********************************************
  *         FlightPHP Service Setup           *
  *********************************************
@@ -21,6 +23,7 @@ use Tracy\Debugger;
 /*********************************************
  *           Session Service Setup           *
  *********************************************
+ 
  * To enable sessions in FlightPHP, register the session service.
  * Docs: https://docs.flightphp.com/awesome-plugins/session
  *
@@ -83,7 +86,21 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
 // SQLite Example:
-// $dsn = 'sqlite:' . $config['database']['file_path'];
+$dsn = 'sqlite:' . $config['database']['file_path'];
+$pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+
+$app->register(
+	'db',
+	$pdoClass,
+	[
+		$dsn,
+		$config['database']['user'] ?? null,
+		$config['database']['password'] ?? null,
+	],
+	function ($db) {
+		$db->exec('PRAGMA foreign_keys = ON;');
+	}
+);
 
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
