@@ -11,20 +11,33 @@ use flight\net\Router;
  */
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
-$router->group('', function(Router $router) use ($app) {
+$router->group('', function (Router $router) use ($app) {
 
-	$router->get('/', function() use ($app) {
-		$app->render('welcome', [ 'message' => 'You are gonna do great things!' ]);
+	Flight::route('GET /', function () {
+		Flight::render('home', [], 'content');
+		Flight::render('layouts/main', [
+			'title' => 'Accueil — Gargote'
+		]);
 	});
 
-	$router->get('/hello-world/@name', function($name) {
-		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
+	Flight::map('notFound', function () use ($app) {
+		$app->response()->status(404);
+		http_response_code(404);
+
+		$app->render('errors/404', [], 'content');
+
+		$app->render('layouts/main', [
+			'title' => 'Page introuvable (404) — Gargote Manager'
+		]);
 	});
 
-	$router->group('/api', function() use ($router) {
-		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
-		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
-		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
+	$router->get('/hello-world/@name', function ($name) {
+		echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
 	});
-	
-}, [ SecurityHeadersMiddleware::class ]);
+
+	$router->group('/api', function () use ($router) {
+		$router->get('/users', [ApiExampleController::class, 'getUsers']);
+		$router->get('/users/@id:[0-9]', [ApiExampleController::class, 'getUser']);
+		$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
+	});
+}, [SecurityHeadersMiddleware::class]);
