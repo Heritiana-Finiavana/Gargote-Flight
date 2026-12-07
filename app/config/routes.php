@@ -3,6 +3,7 @@
 use app\controllers\ApiExampleController;
 use app\controllers\CategoryController;
 use app\controllers\OrderController;
+use app\controllers\PasswordResetController;
 use app\controllers\PlatController;
 use app\controllers\ProfileController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -70,6 +71,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/profile/password', [ProfileController::class, 'updatePassword']);
 	$router->get('/settings', [ProfileController::class, 'settings']);
 	$router->post('/settings', [ProfileController::class, 'updateSettings']);
+
+	$router->get('/forgot-password', [PasswordResetController::class, 'forgotForm']);
+	$router->post('/forgot-password', [PasswordResetController::class, 'sendResetLink']);
+	$router->get('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetForm']);
+	$router->post('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetPassword']);
 
 	$router->group('/api', function () use ($router) {
 		$router->get('/users', [ApiExampleController::class, 'getUsers']);

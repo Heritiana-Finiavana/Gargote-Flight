@@ -65,10 +65,10 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 ## Phase 4 — Fonctions avancées & Finition (Niveau 3)
 
 ### Branche : `feat/forgot-password`
-- [ ] Ajouter la table `password_resets` dans `database/schema.sql` (`id`, `email`, `token`, `expires_at`, `used_at`, `created_at`)
-- [ ] Créer le modèle `app/models/PasswordReset.php` (création de token sécurisé avec expiration, vérification, invalidation après usage)
-- [ ] Créer le contrôleur `app/controllers/PasswordResetController.php` et les routes (`GET/POST /forgot-password`, `GET/POST /reset-password/@token`)
-- [ ] Créer les vues `app/views/auth/forgot_password.php` et `app/views/auth/reset_password.php` (avec simulation d'envoi de lien en environnement local)
+- [x] Ajouter la table `password_resets` dans `database/schema.sql` (`id`, `email`, `token`, `expires_at`, `used_at`, `created_at`)
+- [x] Créer le modèle `app/models/PasswordReset.php` (création de token sécurisé avec expiration, vérification, invalidation après usage)
+- [x] Créer le contrôleur `app/controllers/PasswordResetController.php` et les routes (`GET/POST /forgot-password`, `GET/POST /reset-password/@token`)
+- [x] Créer les vues `app/views/auth/forgot_password.php` et `app/views/auth/reset_password.php` (avec simulation d'envoi de lien en environnement local)
 
 ### Branche : `feat/audit-logs`
 - [ ] Ajouter la table `audit_logs` dans `database/schema.sql` (`id`, `user_id`, `action`, `entity_type`, `entity_id`, `details`, `ip_address`, `created_at`)
