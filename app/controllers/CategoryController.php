@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Category;
+use app\utils\AuditLogger;
 use app\utils\Csrf;
 use app\utils\Validator;
 use Flight;
@@ -55,7 +56,8 @@ class CategoryController
             return;
         }
 
-        Category::create($name);
+        $newId = Category::create($name);
+        AuditLogger::log('CREATE', 'category', $newId, "Création de la catégorie « {$name} »");
         $_SESSION['flash_success'] = 'Catégorie créée avec succès.';
         Flight::redirect('/categories');
     }
@@ -109,6 +111,7 @@ class CategoryController
         }
 
         Category::update($id, $name);
+        AuditLogger::log('UPDATE', 'category', $id, "Modification de la catégorie « {$name} »");
         $_SESSION['flash_success'] = 'Catégorie mise à jour avec succès.';
         Flight::redirect('/categories');
     }
@@ -129,6 +132,7 @@ class CategoryController
         }
 
         Category::delete($id);
+        AuditLogger::log('DELETE', 'category', $id, "Suppression de la catégorie « {$category['name']} »");
         $_SESSION['flash_success'] = 'Catégorie supprimée.';
         Flight::redirect('/categories');
     }

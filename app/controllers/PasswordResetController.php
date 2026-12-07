@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\models\PasswordReset;
 use app\models\User;
+use app\utils\AuditLogger;
 use app\utils\Csrf;
 use app\utils\Validator;
 use Flight;
@@ -54,6 +55,7 @@ class PasswordResetController
         if ($user) {
             $token = PasswordReset::createToken($email);
             $resetLink = '/reset-password/' . $token;
+            AuditLogger::log('REQUEST_RESET', 'user', (int) $user['id'], "Demande de réinitialisation pour {$email}", (int) $user['id']);
         }
 
         $_SESSION['flash_success'] = 'Si cette adresse email existe dans notre système, un lien de réinitialisation a été généré.';
@@ -128,6 +130,7 @@ class PasswordResetController
 
         User::updatePassword((int) $user['id'], $password);
         PasswordReset::markAsUsed((int) $record['id']);
+        AuditLogger::log('RESET_PASSWORD', 'user', (int) $user['id'], 'Réinitialisation du mot de passe par jeton', (int) $user['id']);
 
         $_SESSION['flash_success'] = 'Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter.';
         Flight::redirect('/login');

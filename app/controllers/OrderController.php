@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Order;
+use app\utils\AuditLogger;
 use app\utils\Csrf;
 use app\utils\Validator;
 use Flight;
@@ -85,6 +86,7 @@ class OrderController
         }
 
         Order::updateStatus($id, $newStatus);
+        AuditLogger::log('UPDATE_STATUS', 'order', $id, "Changement de statut vers {$newStatus}");
         $_SESSION['flash_success'] = 'Statut de la commande #' . $id . ' mis à jour (' . Order::STATUSES[$newStatus] . ').';
         Flight::redirect('/orders/' . $id);
     }
@@ -112,6 +114,7 @@ class OrderController
         }
 
         Order::updateStatus($id, 'ANNULEE');
+        AuditLogger::log('CANCEL', 'order', $id, "Annulation de la commande #{$id}");
         $_SESSION['flash_success'] = 'La commande #' . $id . ' a été annulée.';
         Flight::redirect('/orders/' . $id);
     }

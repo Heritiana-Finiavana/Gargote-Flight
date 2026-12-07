@@ -100,3 +100,11 @@ INSERT INTO orders_lines (order_id, plat_id, quantity, unit_price) VALUES
     (5, 5, 1, 28000.00), -- 1x Poulet Grillé Entier
     (5, 8, 2, 4000.00),  -- 2x Frites
     (5, 12, 3, 6000.00); -- 3x THB 65cl
+
+-- ============================================================================
+-- 7. JOURNAL D'AUDIT (Exemples initiaux)
+-- ============================================================================
+INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, ip_address) VALUES
+    (1, 'CREATE', 'plat', 1, 'Ajout du plat Ravitoto sy Henakisoa', '127.0.0.1'),
+    (2, 'UPDATE_STATUS', 'order', 1, 'Passage au statut PAYEE', '127.0.0.1'),
+    (2, 'TOGGLE_AVAILABILITY', 'plat', 6, 'Demi-Poulet Frites marqué en rupture', '127.0.0.1');

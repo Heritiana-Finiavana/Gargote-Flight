@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\models\Category;
 use app\models\Plat;
+use app\utils\AuditLogger;
 use app\utils\Csrf;
 use app\utils\Validator;
 use Flight;
@@ -76,7 +77,8 @@ class PlatController
             return;
         }
 
-        Plat::create($data);
+        $newId = Plat::create($data);
+        AuditLogger::log('CREATE', 'plat', $newId, "Création du plat « {$data['name']} »");
         $_SESSION['flash_success'] = 'Plat ajouté à la carte avec succès.';
         Flight::redirect('/plats');
     }
@@ -133,6 +135,7 @@ class PlatController
         }
 
         Plat::update($id, $data);
+        AuditLogger::log('UPDATE', 'plat', $id, "Mise à jour du plat « {$data['name']} »");
         $_SESSION['flash_success'] = 'Plat mis à jour avec succès.';
         Flight::redirect('/plats');
     }
@@ -153,6 +156,8 @@ class PlatController
         }
 
         Plat::toggleAvailability($id);
+        $stateText = $plat['is_available'] ? 'en rupture' : 'disponible';
+        AuditLogger::log('TOGGLE_AVAILABILITY', 'plat', $id, "Plat « {$plat['name']} » marqué {$stateText}");
         $_SESSION['flash_success'] = $plat['is_available']
             ? 'Le plat est maintenant marqué en rupture.'
             : 'Le plat est de nouveau disponible.';
@@ -175,6 +180,7 @@ class PlatController
         }
 
         Plat::softDelete($id);
+        AuditLogger::log('DELETE', 'plat', $id, "Suppression logique du plat « {$plat['name']} »");
         $_SESSION['flash_success'] = 'Plat retiré de la carte.';
         Flight::redirect('/plats');
     }

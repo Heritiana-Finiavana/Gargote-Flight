@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AuditLogController;
 use app\controllers\CategoryController;
 use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
@@ -76,6 +77,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/forgot-password', [PasswordResetController::class, 'sendResetLink']);
 	$router->get('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetForm']);
 	$router->post('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetPassword']);
+
+	$router->get('/audit-logs', [AuditLogController::class, 'index']);
 
 	$router->group('/api', function () use ($router) {
 		$router->get('/users', [ApiExampleController::class, 'getUsers']);

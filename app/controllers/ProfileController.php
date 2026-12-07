@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\User;
+use app\utils\AuditLogger;
 use app\utils\Csrf;
 use app\utils\Validator;
 use Flight;
@@ -75,6 +76,7 @@ class ProfileController
         }
 
         User::updateProfile($userId, $name, $email);
+        AuditLogger::log('UPDATE_PROFILE', 'user', $userId, "Mise à jour du profil ({$email})", $userId);
         $_SESSION['user']['name'] = $name;
         $_SESSION['user']['email'] = $email;
         $_SESSION['flash_success'] = 'Profil mis à jour avec succès.';
@@ -126,6 +128,7 @@ class ProfileController
         }
 
         User::updatePassword($userId, $newPassword);
+        AuditLogger::log('UPDATE_PASSWORD', 'user', $userId, 'Changement de mot de passe depuis le profil', $userId);
         $_SESSION['flash_success'] = 'Mot de passe modifié avec succès.';
         Flight::redirect('/profile');
     }

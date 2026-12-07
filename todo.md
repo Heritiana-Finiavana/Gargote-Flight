@@ -71,11 +71,11 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 - [x] Créer les vues `app/views/auth/forgot_password.php` et `app/views/auth/reset_password.php` (avec simulation d'envoi de lien en environnement local)
 
 ### Branche : `feat/audit-logs`
-- [ ] Ajouter la table `audit_logs` dans `database/schema.sql` (`id`, `user_id`, `action`, `entity_type`, `entity_id`, `details`, `ip_address`, `created_at`)
-- [ ] Créer l'utilitaire `app/utils/AuditLogger.php` et le modèle `app/models/AuditLog.php`
-- [ ] Brancher `AuditLogger::log(...)` sur les actions sensibles (CRUD plats/catégories, changement de statut/annulation commande, modification profil, réinitialisation mot de passe)
-- [ ] Créer le contrôleur `app/controllers/AuditLogController.php` et la route `GET /audit-logs` (filtres par action, entité, recherche, pagination)
-- [ ] Créer la vue `app/views/audit/index.php`
+- [x] Ajouter la table `audit_logs` dans `database/schema.sql` (`id`, `user_id`, `action`, `entity_type`, `entity_id`, `details`, `ip_address`, `created_at`)
+- [x] Créer l'utilitaire `app/utils/AuditLogger.php` et le modèle `app/models/AuditLog.php`
+- [x] Brancher `AuditLogger::log(...)` sur les actions sensibles (CRUD plats/catégories, changement de statut/annulation commande, modification profil, réinitialisation mot de passe)
+- [x] Créer le contrôleur `app/controllers/AuditLogController.php` et la route `GET /audit-logs` (filtres par action, entité, recherche, pagination)
+- [x] Créer la vue `app/views/audit/index.php`
 
 ### Branche : `docs/readme-research-note`
 - [ ] Rédiger/compléter `README.md` (présentation, prérequis, installation SQLite, lancement du serveur, structure, routes, comptes de démo)
