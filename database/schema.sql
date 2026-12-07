@@ -64,8 +64,3 @@ CREATE TABLE IF NOT EXISTS orders_lines (
     FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
     FOREIGN KEY (plat_id) REFERENCES plats (id) ON DELETE RESTRICT
 );
-
-INSERT OR IGNORE INTO roles (code, label) VALUES
-    ('USER', 'Utilisateur'),
-    ('MANAGER', 'Gestionnaire'),
-    ('ADMIN', 'Administrateur');
