@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\models\Category;
+use app\models\Plat;
+use Flight;
+
+class PlatController
+{
+    /**
+     * Affiche la liste des plats avec filtres.
+     */
+    public static function index(): void
+    {
+        $filters = [
+            'q' => trim((string) ($_GET['q'] ?? '')),
+            'category_id' => $_GET['category_id'] ?? '',
+            'available' => $_GET['available'] ?? '',
+        ];
+
+        $plats = Plat::all($filters);
+        $categories = Category::all();
+
+        Flight::render('plats/index', [
+            'plats' => $plats,
+            'categories' => $categories,
+            'filters' => $filters,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Plats & Menu — GargoteApp']);
+    }
+
+    /**
+     * Affiche le formulaire de création d'un plat.
+     */
+    public static function createForm(): void
+    {
+        $categories = Category::all();
+        Flight::render('plats/form', [
+            'plat' => [
+                'name' => '',
+                'price' => '',
+                'category_id' => '',
+                'is_available' => 1,
+            ],
+            'categories' => $categories,
+            'errors' => [],
+            'isEdit' => false,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Nouveau plat — GargoteApp']);
+    }
+
+    /**
+     * Traite la création d'un plat.
+     */
+    public static function store(): void
+    {
+        $data = self::extractFormData();
+        $errors = self::validate($data);
+
+        if (!empty($errors)) {
+            Flight::render('plats/form', [
+                'plat' => $data,
+                'categories' => Category::all(),
+                'errors' => $errors,
+                'isEdit' => false,
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Nouveau plat — GargoteApp']);
+            return;
+        }
+
+        Plat::create($data);
+        $_SESSION['flash_success'] = 'Plat ajouté à la carte avec succès.';
+        Flight::redirect('/plats');
+    }
+
+    /**
+     * Affiche le formulaire d'édition d'un plat.
+     */
+    public static function editForm(int|string $id): void
+    {
+        $id = (int) $id;
+        $plat = Plat::find($id);
+        if (!$plat) {
+            Flight::notFound();
+            return;
+        }
+
+        Flight::render('plats/form', [
+            'plat' => $plat,
+            'categories' => Category::all(),
+            'errors' => [],
+            'isEdit' => true,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier le plat — GargoteApp']);
+    }
+
+    /**
+     * Traite la mise à jour d'un plat.
+     */
+    public static function update(int|string $id): void
+    {
+        $id = (int) $id;
+        $existing = Plat::find($id);
+        if (!$existing) {
+            Flight::notFound();
+            return;
+        }
+
+        $data = self::extractFormData();
+        $errors = self::validate($data);
+
+        if (!empty($errors)) {
+            $data['id'] = $id;
+            Flight::render('plats/form', [
+                'plat' => $data,
+                'categories' => Category::all(),
+                'errors' => $errors,
+                'isEdit' => true,
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Modifier le plat — GargoteApp']);
+            return;
+        }
+
+        Plat::update($id, $data);
+        $_SESSION['flash_success'] = 'Plat mis à jour avec succès.';
+        Flight::redirect('/plats');
+    }
+
+    /**
+     * Bascule la disponibilité d'un plat.
+     */
+    public static function toggleAvailability(int|string $id): void
+    {
+        $id = (int) $id;
+        $plat = Plat::find($id);
+        if (!$plat) {
+            Flight::notFound();
+            return;
+        }
+
+        Plat::toggleAvailability($id);
+        $_SESSION['flash_success'] = $plat['is_available']
+            ? 'Le plat est maintenant marqué en rupture.'
+            : 'Le plat est de nouveau disponible.';
+        Flight::redirect('/plats');
+    }
+
+    /**
+     * Supprime logiquement un plat.
+     */
+    public static function delete(int|string $id): void
+    {
+        $id = (int) $id;
+        $plat = Plat::find($id);
+        if (!$plat) {
+            Flight::notFound();
+            return;
+        }
+
+        Plat::softDelete($id);
+        $_SESSION['flash_success'] = 'Plat retiré de la carte.';
+        Flight::redirect('/plats');
+    }
+
+    private static function extractFormData(): array
+    {
+        return [
+            'name' => trim((string) ($_POST['name'] ?? '')),
+            'price' => trim((string) ($_POST['price'] ?? '')),
+            'category_id' => trim((string) ($_POST['category_id'] ?? '')),
+            'is_available' => isset($_POST['is_available']) ? 1 : 0,
+        ];
+    }
+
+    private static function validate(array $data): array
+    {
+        $errors = [];
+        if ($data['name'] === '') {
+            $errors['name'] = 'Le nom du plat est requis.';
+        } elseif (mb_strlen($data['name']) < 2 || mb_strlen($data['name']) > 100) {
+            $errors['name'] = 'Le nom doit contenir entre 2 et 100 caractères.';
+        }
+
+        if ($data['price'] === '' || !is_numeric($data['price']) || (float) $data['price'] <= 0) {
+            $errors['price'] = 'Le prix doit être un nombre strictement positif.';
+        }
+
+        if ($data['category_id'] !== '' && !Category::find((int) $data['category_id'])) {
+            $errors['category_id'] = 'La catégorie sélectionnée est invalide.';
+        }
+
+        return $errors;
+    }
+}

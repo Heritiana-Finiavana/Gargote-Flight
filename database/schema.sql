@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS plats (
     name VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL CHECK (price > 0),
     category_id INTEGER NULL,
+    is_available INTEGER NOT NULL DEFAULT 1,
     deleted_at DATETIME NULL,
     FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
 );

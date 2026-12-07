@@ -1,6 +1,8 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\CategoryController;
+use app\controllers\PlatController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -33,6 +35,25 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/hello-world/@name', function ($name) {
 		echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
+	});
+
+	$router->group('/categories', function () use ($router) {
+		$router->get('', [CategoryController::class, 'index']);
+		$router->get('/create', [CategoryController::class, 'createForm']);
+		$router->post('/create', [CategoryController::class, 'store']);
+		$router->get('/@id:[0-9]+/edit', [CategoryController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/edit', [CategoryController::class, 'update']);
+		$router->post('/@id:[0-9]+/delete', [CategoryController::class, 'delete']);
+	});
+
+	$router->group('/plats', function () use ($router) {
+		$router->get('', [PlatController::class, 'index']);
+		$router->get('/create', [PlatController::class, 'createForm']);
+		$router->post('/create', [PlatController::class, 'store']);
+		$router->get('/@id:[0-9]+/edit', [PlatController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/edit', [PlatController::class, 'update']);
+		$router->post('/@id:[0-9]+/toggle', [PlatController::class, 'toggleAvailability']);
+		$router->post('/@id:[0-9]+/delete', [PlatController::class, 'delete']);
 	});
 
 	$router->group('/api', function () use ($router) {

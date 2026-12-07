@@ -38,30 +38,30 @@ INSERT INTO customers (id, name, phone, email, address, created_at, updated_at) 
 -- ============================================================================
 -- 4. PLATS & PRODUITS
 -- ============================================================================
-INSERT INTO plats (id, name, price, category_id, deleted_at) VALUES
+INSERT INTO plats (id, name, price, category_id, is_available, deleted_at) VALUES
     -- Plats Traditionnels
-    (1, 'Ravitoto sy Henakisoa', 12000.00, 1, NULL),
-    (2, 'Henan-kisoa sy Voanjobory', 13000.00, 1, NULL),
-    (3, 'Romazava Vienty', 11000.00, 1, NULL),
+    (1, 'Ravitoto sy Henakisoa', 12000.00, 1, 1, NULL),
+    (2, 'Henan-kisoa sy Voanjobory', 13000.00, 1, 1, NULL),
+    (3, 'Romazava Vienty', 11000.00, 1, 1, NULL),
     
     -- Grillades
-    (4, 'Brochettes de Zébu (x3)', 9000.00, 2, NULL),
-    (5, 'Poulet Grillé Entier', 28000.00, 2, NULL),
-    (6, 'Demi-Poulet Frites', 15000.00, 2, NULL),
+    (4, 'Brochettes de Zébu (x3)', 9000.00, 2, 1, NULL),
+    (5, 'Poulet Grillé Entier', 28000.00, 2, 1, NULL),
+    (6, 'Demi-Poulet Frites', 15000.00, 2, 0, NULL),
 
     -- Accompagnements
-    (7, 'Plat de Vary Gasy (Riz rouge)', 2000.00, 3, NULL),
-    (8, 'Portion de Frites Maison', 4000.00, 3, NULL),
-    (9, 'Achards de Légumes', 2500.00, 3, NULL),
+    (7, 'Plat de Vary Gasy (Riz rouge)', 2000.00, 3, 1, NULL),
+    (8, 'Portion de Frites Maison', 4000.00, 3, 1, NULL),
+    (9, 'Achards de Légumes', 2500.00, 3, 1, NULL),
 
     -- Boissons
-    (10, 'Jus de Corossol Frais (50cl)', 5000.00, 4, NULL),
-    (11, 'Eau Vive 1.5L', 3500.00, 4, NULL),
-    (12, 'THB Pilsener 65cl', 6000.00, 4, NULL),
+    (10, 'Jus de Corossol Frais (50cl)', 5000.00, 4, 1, NULL),
+    (11, 'Eau Vive 1.5L', 3500.00, 4, 1, NULL),
+    (12, 'THB Pilsener 65cl', 6000.00, 4, 1, NULL),
 
     -- Desserts
-    (13, 'Mofo Gasy au Miel (x4)', 3000.00, 5, NULL),
-    (14, 'Salade de Fruits de Saison', 4500.00, 5, NULL);
+    (13, 'Mofo Gasy au Miel (x4)', 3000.00, 5, 1, NULL),
+    (14, 'Salade de Fruits de Saison', 4500.00, 5, 1, NULL);
 
 -- ============================================================================
 -- 5. COMMANDES

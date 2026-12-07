@@ -27,13 +27,13 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 ## Phase 2 — Catalogue & Validation (Niveau 2)
 
 ### Branche : `feat/plats-categories`
-- [ ] Mettre à jour `database/schema.sql` et `database/seed.sql` pour ajouter `is_available` sur la table `plats`
-- [ ] Créer le modèle `app/models/Category.php` (liste, détail, création, modification, suppression, comptage de plats associés)
-- [ ] Créer le contrôleur `app/controllers/CategoryController.php` et les routes `/categories` (CRUD complet)
-- [ ] Créer les vues `app/views/categories/index.php` et `app/views/categories/form.php` (avec icônes SVG et composants d'états)
-- [ ] Créer le modèle `app/models/Plat.php` (liste avec filtres catégorie/disponibilité, détail, création, modification, bascule de disponibilité `is_available`, suppression logique `deleted_at`)
-- [ ] Créer le contrôleur `app/controllers/PlatController.php` et les routes `/plats` (CRUD complet + toggle disponibilité)
-- [ ] Créer les vues `app/views/plats/index.php` et `app/views/plats/form.php` (badges de disponibilité SVG, modale de confirmation)
+- [x] Mettre à jour `database/schema.sql` et `database/seed.sql` pour ajouter `is_available` sur la table `plats`
+- [x] Créer le modèle `app/models/Category.php` (liste, détail, création, modification, suppression, comptage de plats associés)
+- [x] Créer le contrôleur `app/controllers/CategoryController.php` et les routes `/categories` (CRUD complet)
+- [x] Créer les vues `app/views/categories/index.php` et `app/views/categories/form.php` (avec icônes SVG et composants d'états)
+- [x] Créer le modèle `app/models/Plat.php` (liste avec filtres catégorie/disponibilité, détail, création, modification, bascule de disponibilité `is_available`, suppression logique `deleted_at`)
+- [x] Créer le contrôleur `app/controllers/PlatController.php` et les routes `/plats` (CRUD complet + toggle disponibilité)
+- [x] Créer les vues `app/views/plats/index.php` et `app/views/plats/form.php` (badges de disponibilité SVG, modale de confirmation)
 
 ### Branche : `feat/form-validation-antidoubleclick`
 - [ ] Créer `app/utils/Validator.php` (validation côté serveur : requis, chaîne min/max, numérique positif, email, liste de valeurs autorisées, récupération des anciennes saisies `old` et erreurs par champ)
