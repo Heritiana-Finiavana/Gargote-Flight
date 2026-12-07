@@ -37,6 +37,21 @@ $router->group('', function (Router $router) use ($app) {
 		]);
 	});
 
+	Flight::map('unauthorized', function () use ($app) {
+		$app->response()->status(401);
+		http_response_code(401);
+
+		$app->render('errors/401', [], 'content');
+
+		$app->render('layouts/main', [
+			'title' => 'Authentification requise (401) — Gargote Manager'
+		]);
+	});
+
+	$router->get('/401', function () {
+		Flight::unauthorized();
+	});
+
 	$router->get('/hello-world/@name', function ($name) {
 		echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
 	});
