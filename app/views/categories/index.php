@@ -71,5 +71,10 @@
                 </tbody>
             </table>
         </div>
+        <?php
+        $paginationBaseUrl = '/categories';
+        $paginationQuery = [];
+        include __DIR__ . '/../components/pagination.php';
+        ?>
     <?php endif; ?>
 </div>

@@ -23,12 +23,15 @@ class PlatController
             'category_id' => $_GET['category_id'] ?? '',
             'available' => $_GET['available'] ?? '',
         ];
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_SESSION['user_settings']['per_page'] ?? 10);
 
-        $plats = Plat::all($filters);
+        $result = Plat::paginate($filters, $page, $perPage);
         $categories = Category::all();
 
         Flight::render('plats/index', [
-            'plats' => $plats,
+            'plats' => $result['items'],
+            'pagination' => $result,
             'categories' => $categories,
             'filters' => $filters,
         ], 'content');

@@ -17,8 +17,14 @@ class CategoryController
      */
     public static function index(): void
     {
-        $categories = Category::allWithPlatCount();
-        Flight::render('categories/index', ['categories' => $categories], 'content');
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_SESSION['user_settings']['per_page'] ?? 10);
+        $result = Category::paginateWithPlatCount($page, $perPage);
+
+        Flight::render('categories/index', [
+            'categories' => $result['items'],
+            'pagination' => $result,
+        ], 'content');
         Flight::render('layouts/main', ['title' => 'Catégories — GargoteApp']);
     }
 

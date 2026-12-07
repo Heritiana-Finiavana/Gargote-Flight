@@ -121,21 +121,10 @@ unset($queryBase['page']);
             </table>
         </div>
 
-        <?php if ($pagination['totalPages'] > 1): ?>
-            <div class="flex items-center justify-between pt-2">
-                <p class="text-xs text-slate-500">
-                    Page <?= (int) $pagination['page'] ?> sur <?= (int) $pagination['totalPages'] ?>
-                </p>
-                <div class="flex gap-1.5">
-                    <?php for ($p = 1; $p <= $pagination['totalPages']; $p++): ?>
-                        <?php $url = '/orders?' . http_build_query(array_merge($queryBase, ['page' => $p])); ?>
-                        <a href="<?= htmlspecialchars($url) ?>"
-                            class="px-3 py-1.5 rounded-md text-xs font-semibold border <?= $p === (int) $pagination['page'] ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50' ?>">
-                            <?= $p ?>
-                        </a>
-                    <?php endfor; ?>
-                </div>
-            </div>
-        <?php endif; ?>
+        <?php
+        $paginationBaseUrl = '/orders';
+        $paginationQuery = $queryBase;
+        include __DIR__ . '/../components/pagination.php';
+        ?>
     <?php endif; ?>
 </div>

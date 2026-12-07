@@ -10,6 +10,37 @@ use PDO;
 class Category
 {
     /**
+     * Retourne toutes les catégories avec le nombre de plats actifs associés (paginé).
+     */
+    public static function paginateWithPlatCount(int $page = 1, int $perPage = 10): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $total = (int) Flight::db()->query('SELECT COUNT(*) FROM categories')->fetchColumn();
+
+        $sql = 'SELECT c.id, c.name, COUNT(p.id) AS plats_count
+                FROM categories c
+                LEFT JOIN plats p ON p.category_id = c.id AND p.deleted_at IS NULL
+                GROUP BY c.id, c.name
+                ORDER BY c.name ASC
+                LIMIT :limit OFFSET :offset';
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => max(1, (int) ceil($total / $perPage)),
+        ];
+    }
+
+    /**
      * Retourne toutes les catégories avec le nombre de plats actifs associés.
      */
     public static function allWithPlatCount(): array
