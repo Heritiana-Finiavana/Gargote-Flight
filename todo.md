@@ -78,5 +78,5 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 - [x] Créer la vue `app/views/audit/index.php`
 
 ### Branche : `docs/readme-research-note`
-- [ ] Rédiger/compléter `README.md` (présentation, prérequis, installation SQLite, lancement du serveur, structure, routes, comptes de démo)
-- [ ] Rédiger la note de recherche technique dans `docs/note-de-recherche.md` (architecture FlightPHP, PDO & requêtes préparées, sécurité CSRF/validation, soft-delete, journal d'audit)
+- [x] Rédiger/compléter `README.md` (présentation, prérequis, installation SQLite, lancement du serveur, structure, routes, comptes de démo)
+- [x] Rédiger la note de recherche technique dans `docs/note-de-recherche.md` (architecture FlightPHP, PDO & requêtes préparées, sécurité CSRF/validation, soft-delete, journal d'audit)
