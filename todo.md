@@ -46,13 +46,13 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 ## Phase 3 — Commandes avancées & Profil (Niveau 2)
 
 ### Branche : `feat/orders-advanced`
-- [ ] Mettre à jour `database/schema.sql` et `database/seed.sql` pour ajouter `status` sur la table `orders` (`EN_ATTENTE`, `EN_PREPARATION`, `SERVIE`, `PAYEE`, `ANNULEE`)
-- [ ] Créer le modèle `app/models/Order.php` :
-  - [ ] Liste paginée avec recherche (`q` sur table ou nom client), filtre par statut, filtre par plage de dates (`date_from`, `date_to`) et tri (`date_order`, `total_amount`, `table_number`, `ASC`/`DESC`)
-  - [ ] Détail d'une commande avec jointure client, serveur et lignes (`orders_lines` + `plats`) + calcul du total
-  - [ ] Mise à jour du statut et annulation (`ANNULEE`)
-- [ ] Créer le contrôleur `app/controllers/OrderController.php` et les routes (`/orders`, `/orders/@id`, `/orders/@id/status`, `/orders/@id/cancel`) avec gestion 404
-- [ ] Créer les vues `app/views/orders/index.php` et `app/views/orders/show.php` (filtres, tri, badges SVG, modale de confirmation d'annulation)
+- [x] Mettre à jour `database/schema.sql` et `database/seed.sql` pour ajouter `status` sur la table `orders` (`EN_ATTENTE`, `EN_PREPARATION`, `SERVIE`, `PAYEE`, `ANNULEE`)
+- [x] Créer le modèle `app/models/Order.php` :
+  - [x] Liste paginée avec recherche (`q` sur table ou nom client), filtre par statut, filtre par plage de dates (`date_from`, `date_to`) et tri (`date_order`, `total_amount`, `table_number`, `ASC`/`DESC`)
+  - [x] Détail d'une commande avec jointure client, serveur et lignes (`orders_lines` + `plats`) + calcul du total
+  - [x] Mise à jour du statut et annulation (`ANNULEE`)
+- [x] Créer le contrôleur `app/controllers/OrderController.php` et les routes (`/orders`, `/orders/@id`, `/orders/@id/status`, `/orders/@id/cancel`) avec gestion 404
+- [x] Créer les vues `app/views/orders/index.php` et `app/views/orders/show.php` (filtres, tri, badges SVG, modale de confirmation d'annulation)
 
 ### Branche : `feat/user-profile-settings`
 - [ ] Créer le modèle `app/models/User.php` (lecture par ID/email, mise à jour profil, mise à jour mot de passe haché)

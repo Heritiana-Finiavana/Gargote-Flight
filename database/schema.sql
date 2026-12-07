@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_id INTEGER NULL,
     user_id INTEGER NULL,
     table_number VARCHAR(100) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'EN_ATTENTE',
     date_order DATE NOT NULL,
     deleted_at DATETIME NULL,
     FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL,

@@ -66,12 +66,12 @@ INSERT INTO plats (id, name, price, category_id, is_available, deleted_at) VALUE
 -- ============================================================================
 -- 5. COMMANDES
 -- ============================================================================
-INSERT INTO orders (id, customer_id, user_id, table_number, date_order, deleted_at) VALUES
-    (1, 1, 3, 'Table 01', '2026-12-05', NULL),
-    (2, 2, 4, 'Table 04', '2026-12-06', NULL),
-    (3, 3, 3, 'Table 02', '2026-12-07', NULL),
-    (4, 5, 4, 'Comptoir A', '2026-12-07', NULL),
-    (5, 4, 3, 'Terrasse 03', '2026-12-07', NULL);
+INSERT INTO orders (id, customer_id, user_id, table_number, status, date_order, deleted_at) VALUES
+    (1, 1, 3, 'Table 01', 'PAYEE', '2026-12-05', NULL),
+    (2, 2, 4, 'Table 04', 'SERVIE', '2026-12-06', NULL),
+    (3, 3, 3, 'Table 02', 'EN_PREPARATION', '2026-12-07', NULL),
+    (4, 5, 4, 'Comptoir A', 'EN_ATTENTE', '2026-12-07', NULL),
+    (5, 4, 3, 'Terrasse 03', 'ANNULEE', '2026-12-07', NULL);
 
 -- ============================================================================
 -- 6. LIGNES DE COMMANDES (Détails)

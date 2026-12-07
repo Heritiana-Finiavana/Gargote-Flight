@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\CategoryController;
+use app\controllers\OrderController;
 use app\controllers\PlatController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -54,6 +55,13 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/@id:[0-9]+/edit', [PlatController::class, 'update']);
 		$router->post('/@id:[0-9]+/toggle', [PlatController::class, 'toggleAvailability']);
 		$router->post('/@id:[0-9]+/delete', [PlatController::class, 'delete']);
+	});
+
+	$router->group('/orders', function () use ($router) {
+		$router->get('', [OrderController::class, 'index']);
+		$router->get('/@id:[0-9]+', [OrderController::class, 'show']);
+		$router->post('/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
+		$router->post('/@id:[0-9]+/cancel', [OrderController::class, 'cancel']);
 	});
 
 	$router->group('/api', function () use ($router) {
