@@ -86,6 +86,9 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
 	session_start();
 }
+if (php_sapi_name() !== 'cli') {
+	\app\utils\Csrf::token();
+}
 
 // SQLite Example:
 $dsn = 'sqlite:' . $config['database']['file_path'];

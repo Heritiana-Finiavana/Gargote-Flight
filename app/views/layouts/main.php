@@ -174,6 +174,7 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
             if (e.key === 'Escape') closeConfirmModal();
         });
     </script>
+    <script src="/js/form-guard.js" defer></script>
 </body>
 
 </html>

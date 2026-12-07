@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Category;
+use app\utils\Csrf;
+use app\utils\Validator;
 use Flight;
 
 class CategoryController
@@ -37,6 +39,9 @@ class CategoryController
      */
     public static function store(): void
     {
+        if (!Csrf::verifyOrRedirect('/categories/create')) {
+            return;
+        }
         $name = trim((string) ($_POST['name'] ?? ''));
         $errors = self::validate($name);
 
@@ -81,6 +86,9 @@ class CategoryController
     public static function update(int|string $id): void
     {
         $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/categories/' . $id . '/edit')) {
+            return;
+        }
         $category = Category::find($id);
         if (!$category) {
             Flight::notFound();
@@ -111,6 +119,9 @@ class CategoryController
     public static function delete(int|string $id): void
     {
         $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/categories')) {
+            return;
+        }
         $category = Category::find($id);
         if (!$category) {
             Flight::notFound();
@@ -124,14 +135,14 @@ class CategoryController
 
     private static function validate(string $name, ?int $excludeId = null): array
     {
-        $errors = [];
-        if ($name === '') {
-            $errors['name'] = 'Le nom de la catégorie est requis.';
-        } elseif (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
-            $errors['name'] = 'Le nom doit contenir entre 2 et 80 caractères.';
-        } elseif (Category::existsByName($name, $excludeId)) {
-            $errors['name'] = 'Cette catégorie existe déjà.';
+        $validator = (new Validator())
+            ->required('name', $name, 'Nom de la catégorie')
+            ->lengthBetween('name', $name, 2, 80, 'Nom de la catégorie');
+
+        if (!$validator->fails() && Category::existsByName($name, $excludeId)) {
+            $validator->addError('name', 'Cette catégorie existe déjà.');
         }
-        return $errors;
+
+        return $validator->errors();
     }
 }

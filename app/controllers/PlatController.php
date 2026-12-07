@@ -6,6 +6,8 @@ namespace app\controllers;
 
 use app\models\Category;
 use app\models\Plat;
+use app\utils\Csrf;
+use app\utils\Validator;
 use Flight;
 
 class PlatController
@@ -57,6 +59,9 @@ class PlatController
      */
     public static function store(): void
     {
+        if (!Csrf::verifyOrRedirect('/plats/create')) {
+            return;
+        }
         $data = self::extractFormData();
         $errors = self::validate($data);
 
@@ -103,6 +108,9 @@ class PlatController
     public static function update(int|string $id): void
     {
         $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/plats/' . $id . '/edit')) {
+            return;
+        }
         $existing = Plat::find($id);
         if (!$existing) {
             Flight::notFound();
@@ -135,6 +143,9 @@ class PlatController
     public static function toggleAvailability(int|string $id): void
     {
         $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/plats')) {
+            return;
+        }
         $plat = Plat::find($id);
         if (!$plat) {
             Flight::notFound();
@@ -154,6 +165,9 @@ class PlatController
     public static function delete(int|string $id): void
     {
         $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/plats')) {
+            return;
+        }
         $plat = Plat::find($id);
         if (!$plat) {
             Flight::notFound();
@@ -177,21 +191,15 @@ class PlatController
 
     private static function validate(array $data): array
     {
-        $errors = [];
-        if ($data['name'] === '') {
-            $errors['name'] = 'Le nom du plat est requis.';
-        } elseif (mb_strlen($data['name']) < 2 || mb_strlen($data['name']) > 100) {
-            $errors['name'] = 'Le nom doit contenir entre 2 et 100 caractères.';
-        }
-
-        if ($data['price'] === '' || !is_numeric($data['price']) || (float) $data['price'] <= 0) {
-            $errors['price'] = 'Le prix doit être un nombre strictement positif.';
-        }
+        $validator = (new Validator())
+            ->required('name', $data['name'], 'Nom du plat')
+            ->lengthBetween('name', $data['name'], 2, 100, 'Nom du plat')
+            ->positiveNumber('price', $data['price'], 'Prix unitaire');
 
         if ($data['category_id'] !== '' && !Category::find((int) $data['category_id'])) {
-            $errors['category_id'] = 'La catégorie sélectionnée est invalide.';
+            $validator->addError('category_id', 'La catégorie sélectionnée est invalide.');
         }
 
-        return $errors;
+        return $validator->errors();
     }
 }

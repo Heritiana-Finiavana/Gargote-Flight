@@ -36,10 +36,10 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 - [x] Créer les vues `app/views/plats/index.php` et `app/views/plats/form.php` (badges de disponibilité SVG, modale de confirmation)
 
 ### Branche : `feat/form-validation-antidoubleclick`
-- [ ] Créer `app/utils/Validator.php` (validation côté serveur : requis, chaîne min/max, numérique positif, email, liste de valeurs autorisées, récupération des anciennes saisies `old` et erreurs par champ)
-- [ ] Créer `app/utils/Csrf.php` (jeton CSRF / anti-rejeu à usage unique pour empêcher les doubles soumissions côté serveur)
-- [ ] Ajouter le script client anti-double clic (`public/js/form-guard.js`) qui verrouille le bouton de soumission et affiche un spinner SVG lors de l'envoi
-- [ ] Intégrer la validation serveur, les jetons CSRF et l'anti-double clic dans les formulaires existants (Plats & Catégories) et le layout principal
+- [x] Créer `app/utils/Validator.php` (validation côté serveur : requis, chaîne min/max, numérique positif, email, liste de valeurs autorisées, récupération des anciennes saisies `old` et erreurs par champ)
+- [x] Créer `app/utils/Csrf.php` (jeton CSRF / anti-rejeu à usage unique pour empêcher les doubles soumissions côté serveur)
+- [x] Ajouter le script client anti-double clic (`public/js/form-guard.js`) qui verrouille le bouton de soumission et affiche un spinner SVG lors de l'envoi
+- [x] Intégrer la validation serveur, les jetons CSRF et l'anti-double clic dans les formulaires existants (Plats & Catégories) et le layout principal
 
 ---
 
