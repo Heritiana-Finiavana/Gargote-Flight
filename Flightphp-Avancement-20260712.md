@@ -23,17 +23,17 @@
 ## Vue d'ensemble
 
 
-| # | Étape                                                | Statut   | Date de fin |
-| --- | ------------------------------------------------------- | ---------- | ------------- |
-| 1 | Organisation du binôme                               | À faire | …          |
-| 2 | Environnement installé                               | À faire | …          |
-| 3 | Premier « Hello » avec Flight                       | À faire | …          |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | …          |
-| 5 | Modèle de données et base SQLite                    | À faire | …          |
-| 6 | Première entité de bout en bout (clients)           | À faire | …          |
-| 7 | Authentification et rôles                            | À faire | …          |
-| 8 | Maquettes et retours visuels                          | À faire | …          |
-| 9 | Jalon de fin de séance                               | À faire | …          |
+| # | Étape                                                | Statut    | Date de fin |
+| --- | ------------------------------------------------------- | ----------- | ------------- |
+| 1 | Organisation du binôme                               | Terminé  | 07/12/26    |
+| 2 | Environnement installé                               | Terminé  | 07/12/26    |
+| 3 | Premier « Hello » avec Flight                       | À faire  | …          |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire  | …          |
+| 5 | Modèle de données et base SQLite                    | À faire  | …          |
+| 6 | Première entité de bout en bout (clients)           | À faire  | …          |
+| 7 | Authentification et rôles                            | À faire  | …          |
+| 8 | Maquettes et retours visuels                          | À faire  | …          |
+| 9 | Jalon de fin de séance                               | À faire  | …          |
 
 ---
 
