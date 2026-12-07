@@ -55,10 +55,10 @@ Liste détaillée des fonctionnalités assignées à **Personne B** (issues de `
 - [x] Créer les vues `app/views/orders/index.php` et `app/views/orders/show.php` (filtres, tri, badges SVG, modale de confirmation d'annulation)
 
 ### Branche : `feat/user-profile-settings`
-- [ ] Créer le modèle `app/models/User.php` (lecture par ID/email, mise à jour profil, mise à jour mot de passe haché)
-- [ ] Créer le contrôleur `app/controllers/ProfileController.php` et les routes (`/profile`, `/settings`)
-- [ ] Créer la vue `app/views/profile/index.php` (édition nom/email et changement de mot de passe avec validation et anti-double clic)
-- [ ] Créer la vue `app/views/profile/settings.php` (paramètres utilisateur : éléments par page, affichage compact, confirmation avant action)
+- [x] Créer le modèle `app/models/User.php` (lecture par ID/email, mise à jour profil, mise à jour mot de passe haché)
+- [x] Créer le contrôleur `app/controllers/ProfileController.php` et les routes (`/profile`, `/settings`)
+- [x] Créer la vue `app/views/profile/index.php` (édition nom/email et changement de mot de passe avec validation et anti-double clic)
+- [x] Créer la vue `app/views/profile/settings.php` (paramètres utilisateur : éléments par page, affichage compact, confirmation avant action)
 
 ---
 

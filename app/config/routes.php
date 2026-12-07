@@ -4,6 +4,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\CategoryController;
 use app\controllers\OrderController;
 use app\controllers\PlatController;
+use app\controllers\ProfileController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -63,6 +64,12 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
 		$router->post('/@id:[0-9]+/cancel', [OrderController::class, 'cancel']);
 	});
+
+	$router->get('/profile', [ProfileController::class, 'index']);
+	$router->post('/profile', [ProfileController::class, 'updateProfile']);
+	$router->post('/profile/password', [ProfileController::class, 'updatePassword']);
+	$router->get('/settings', [ProfileController::class, 'settings']);
+	$router->post('/settings', [ProfileController::class, 'updateSettings']);
 
 	$router->group('/api', function () use ($router) {
 		$router->get('/users', [ApiExampleController::class, 'getUsers']);
