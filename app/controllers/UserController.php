@@ -23,6 +23,11 @@ class UserController
             'type' => $type,
             'message' => $message
         ];
+        if ($type === 'error') {
+            $_SESSION['flash_error'] = $message;
+        } else {
+            $_SESSION['flash_success'] = $message;
+        }
     }
 
     public function showRegisterForm(): void
@@ -75,7 +80,7 @@ class UserController
             return;
         }
 
-        $this->setFlashMessage('success', 'Registration successful. You can now log in.');
-        Flight::redirect('/auth/login');
+        $this->setFlashMessage('success', 'Inscription réussie. Vous pouvez maintenant vous connecter.');
+        Flight::redirect('/login');
     }
 }
