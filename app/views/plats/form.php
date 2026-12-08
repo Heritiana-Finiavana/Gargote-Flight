@@ -2,6 +2,13 @@
 $action = $isEdit ? '/plats/' . (int) $plat['id'] . '/edit' : '/plats/create';
 ?>
 <div class="max-w-xl mx-auto space-y-6">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Plats & Menu', 'url' => '/plats'],
+        ['label' => $isEdit ? 'Modifier' : 'Nouveau plat', 'url' => null],
+    ];
+    include __DIR__ . '/../components/breadcrumb.php';
+    ?>
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900"><?= $isEdit ? 'Modifier le plat' : 'Nouveau plat' ?></h1>

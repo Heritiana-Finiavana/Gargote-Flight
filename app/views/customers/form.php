@@ -2,6 +2,13 @@
 $action = $isEdit ? '/customers/' . (int) $customer['id'] . '/edit' : '/customers/create';
 ?>
 <div class="max-w-xl mx-auto space-y-6">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Clients', 'url' => '/customers'],
+        ['label' => $isEdit ? 'Modifier' : 'Nouveau client', 'url' => null],
+    ];
+    include __DIR__ . '/../components/breadcrumb.php';
+    ?>
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900"><?= $isEdit ? 'Modifier le client' : 'Nouveau client' ?></h1>

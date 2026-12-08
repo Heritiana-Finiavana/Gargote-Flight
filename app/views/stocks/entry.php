@@ -1,4 +1,11 @@
 <div class="max-w-xl mx-auto space-y-6">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Stocks', 'url' => '/stocks'],
+        ['label' => 'Entrée de stock', 'url' => null],
+    ];
+    include __DIR__ . '/../components/breadcrumb.php';
+    ?>
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Entrée de stock</h1>

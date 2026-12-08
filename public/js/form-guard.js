@@ -28,6 +28,20 @@
         return true;
     }
 
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) return;
+        document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
+            delete form.dataset.submitting;
+            form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                if (btn.tagName === 'BUTTON' && btn.dataset.originalHtml) {
+                    btn.innerHTML = btn.dataset.originalHtml;
+                }
+            });
+        });
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('form[method="POST"], form[method="post"], form[data-guard="true"]').forEach((form) => {
             form.addEventListener('submit', (event) => {

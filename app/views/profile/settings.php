@@ -1,4 +1,11 @@
 <div class="max-w-2xl mx-auto space-y-6">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Mon profil', 'url' => '/profile'],
+        ['label' => 'Paramètres', 'url' => null],
+    ];
+    include __DIR__ . '/../components/breadcrumb.php';
+    ?>
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Paramètres de l'interface</h1>

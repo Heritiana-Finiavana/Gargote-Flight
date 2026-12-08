@@ -9,6 +9,13 @@ $statusBadge = match ($order['status']) {
 };
 ?>
 <div class="space-y-6">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Commandes', 'url' => '/orders'],
+        ['label' => 'Commande #' . (int) $order['id'], 'url' => null],
+    ];
+    include __DIR__ . '/../components/breadcrumb.php';
+    ?>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <a href="/orders" class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition" title="Retour aux commandes">

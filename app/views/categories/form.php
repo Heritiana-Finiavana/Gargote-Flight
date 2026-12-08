@@ -2,6 +2,13 @@
 $action = $isEdit ? '/categories/' . (int) $category['id'] . '/edit' : '/categories/create';
 ?>
 <div class="max-w-xl mx-auto space-y-6">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Catégories', 'url' => '/categories'],
+        ['label' => $isEdit ? 'Modifier' : 'Nouvelle catégorie', 'url' => null],
+    ];
+    include __DIR__ . '/../components/breadcrumb.php';
+    ?>
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900"><?= $isEdit ? 'Modifier la catégorie' : 'Nouvelle catégorie' ?></h1>
