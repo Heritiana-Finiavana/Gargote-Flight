@@ -19,9 +19,17 @@ unset($queryBase['page']);
             <h1 class="text-2xl font-bold text-slate-900">Commandes</h1>
             <p class="text-sm text-slate-500 mt-1">Suivez les commandes en salle et au comptoir, filtrez par statut et consultez les détails.</p>
         </div>
-        <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
-            <?= (int) $pagination['total'] ?> commande(s) trouvée(s)
-        </span>
+        <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                <?= (int) $pagination['total'] ?> commande(s) trouvée(s)
+            </span>
+            <a href="/orders/create" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Nouvelle commande
+            </a>
+        </div>
     </div>
 
     <!-- Recherche, Filtres & Tri -->

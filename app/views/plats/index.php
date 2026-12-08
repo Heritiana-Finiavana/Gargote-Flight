@@ -66,6 +66,7 @@
                         <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Plat</th>
                         <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Catégorie</th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Prix (Ar)</th>
+                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Stock</th>
                         <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Disponibilité</th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
                     </tr>
@@ -81,6 +82,12 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-slate-900">
                                 <?= number_format((float) $plat['price'], 0, ',', ' ') ?> Ar
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <?php $qty = (int) ($plat['stock_quantity'] ?? 0); ?>
+                                <a href="/stocks/entry?plat_id=<?= (int) $plat['id'] ?>" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold <?= $qty > 0 ? 'bg-slate-100 text-slate-800 hover:bg-emerald-50 hover:text-emerald-700' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' ?> transition" title="Ajouter une entrée de stock">
+                                    <?= $qty ?> en stock
+                                </a>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-center">
                                 <form method="POST" action="/plats/<?= (int) $plat['id'] ?>/toggle" class="inline">

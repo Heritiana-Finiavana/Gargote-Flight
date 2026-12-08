@@ -42,9 +42,13 @@ class Plat
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
 
-        $sql = "SELECT p.id, p.name, p.price, p.category_id, p.is_available, c.name AS category_name
+        $sql = "SELECT p.id, p.name, p.price, p.category_id, p.is_available,
+                       c.name AS category_name,
+                       COALESCE(s.quantity, 0) AS stock_quantity,
+                       COALESCE(s.min_threshold, 5) AS min_threshold
                 FROM plats p
                 LEFT JOIN categories c ON c.id = p.category_id
+                LEFT JOIN stocks s ON s.plat_id = p.id
                 WHERE {$whereSql}
                 ORDER BY c.name ASC, p.name ASC
                 LIMIT :limit OFFSET :offset";
@@ -71,9 +75,12 @@ class Plat
      */
     public static function all(array $filters = []): array
     {
-        $sql = 'SELECT p.id, p.name, p.price, p.category_id, p.is_available, c.name AS category_name
+        $sql = 'SELECT p.id, p.name, p.price, p.category_id, p.is_available,
+                       c.name AS category_name,
+                       COALESCE(s.quantity, 0) AS stock_quantity
                 FROM plats p
                 LEFT JOIN categories c ON c.id = p.category_id
+                LEFT JOIN stocks s ON s.plat_id = p.id
                 WHERE p.deleted_at IS NULL';
         $params = [];
 
@@ -127,9 +134,11 @@ class Plat
             ':name' => trim((string) $data['name']),
             ':price' => (float) $data['price'],
             ':category_id' => !empty($data['category_id']) ? (int) $data['category_id'] : null,
-            ':is_available' => !empty($data['is_available']) ? 1 : 0,
+            ':is_available' => 0,
         ]);
-        return (int) Flight::db()->lastInsertId();
+        $newId = (int) Flight::db()->lastInsertId();
+        Stock::ensureExists($newId, 0);
+        return $newId;
     }
 
     /**

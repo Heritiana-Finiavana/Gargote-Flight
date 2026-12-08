@@ -52,6 +52,7 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
                         $navLinks = [
                             '/' => 'Accueil',
                             '/plats' => 'Plats & Menu',
+                            '/stocks' => 'Stocks',
                             '/categories' => 'Catégories',
                             '/orders' => 'Commandes',
                             '/customers' => 'Clients',

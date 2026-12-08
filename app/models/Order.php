@@ -144,6 +144,58 @@ class Order
     }
 
     /**
+     * Crée une commande avec ses lignes et déduit automatiquement les stocks.
+     */
+    public static function createWithLines(array $data, array $lines, ?int $userId = null): int
+    {
+        $db = Flight::db();
+        $db->beginTransaction();
+
+        try {
+            $stmt = $db->prepare(
+                'INSERT INTO orders (customer_id, user_id, table_number, status, date_order)
+                 VALUES (:customer_id, :user_id, :table_number, :status, :date_order)'
+            );
+            $stmt->execute([
+                ':customer_id' => !empty($data['customer_id']) ? (int) $data['customer_id'] : null,
+                ':user_id' => $userId,
+                ':table_number' => trim((string) $data['table_number']),
+                ':status' => 'EN_ATTENTE',
+                ':date_order' => $data['date_order'] ?: date('Y-m-d'),
+            ]);
+            $orderId = (int) $db->lastInsertId();
+
+            $lineStmt = $db->prepare(
+                'INSERT INTO orders_lines (order_id, plat_id, quantity, unit_price)
+                 VALUES (:order_id, :plat_id, :quantity, :unit_price)'
+            );
+
+            foreach ($lines as $line) {
+                $platId = (int) $line['plat_id'];
+                $qty = (int) $line['quantity'];
+                $unitPrice = (float) $line['unit_price'];
+
+                Stock::deductForOrder($platId, $qty, $orderId, $userId);
+
+                $lineStmt->execute([
+                    ':order_id' => $orderId,
+                    ':plat_id' => $platId,
+                    ':quantity' => $qty,
+                    ':unit_price' => $unitPrice,
+                ]);
+            }
+
+            $db->commit();
+            return $orderId;
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * Met à jour le statut d'une commande.
      */
     public static function updateStatus(int $id, string $status): bool
