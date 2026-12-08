@@ -13,7 +13,10 @@
     </div>
 
     <form method="GET" action="/customers" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
-        <input type="text" name="q" value="<?= htmlspecialchars($filters['q'] ?? '') ?>" placeholder="Rechercher par nom, téléphone ou email..."
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'] ?? 'name') ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir'] ?? 'ASC') ?>">
+        <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
+        <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q'] ?? '') ?>" placeholder="Rechercher par nom, téléphone ou email..."
             class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
         <div class="flex items-center gap-2">
             <button type="submit" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-semibold hover:bg-slate-800 transition">
@@ -38,10 +41,19 @@
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Client</th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Téléphone</th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</th>
-                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Commandes</th>
+                        <?php $sortBaseUrl = '/customers'; $sortFilters = array_merge($filters, ['per_page' => $pagination['perPage'] ?? 10]); ?>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Client'; $sortField = 'name'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Téléphone'; $sortField = 'phone'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Email'; $sortField = 'email'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Commandes'; $sortField = 'orders_count'; $sortAlign = 'center'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>

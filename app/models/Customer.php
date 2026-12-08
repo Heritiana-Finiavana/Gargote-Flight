@@ -28,6 +28,15 @@ class Customer
 
         $whereSql = implode(' AND ', $where);
 
+        $sortMap = [
+            'name' => 'c.name',
+            'phone' => 'c.phone',
+            'email' => 'c.email',
+            'orders_count' => 'orders_count',
+        ];
+        $sortBy = $sortMap[$filters['sort'] ?? ''] ?? 'c.name';
+        $sortDir = strtoupper((string) ($filters['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+
         $countStmt = Flight::db()->prepare("SELECT COUNT(*) FROM customers c WHERE {$whereSql}");
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
@@ -38,7 +47,7 @@ class Customer
                 LEFT JOIN orders o ON o.customer_id = c.id AND o.deleted_at IS NULL
                 WHERE {$whereSql}
                 GROUP BY c.id, c.name, c.phone, c.email, c.address, c.created_at
-                ORDER BY c.name ASC
+                ORDER BY {$sortBy} {$sortDir}, c.id ASC
                 LIMIT :limit OFFSET :offset";
 
         $stmt = Flight::db()->prepare($sql);

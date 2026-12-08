@@ -12,6 +12,22 @@
         </a>
     </div>
 
+    <form method="GET" action="/categories" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'] ?? 'name') ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir'] ?? 'ASC') ?>">
+        <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
+        <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q'] ?? '') ?>" placeholder="Rechercher une catégorie..."
+            class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <div class="flex items-center gap-2">
+            <button type="submit" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-semibold hover:bg-slate-800 transition">
+                Rechercher
+            </button>
+            <a href="/categories" class="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition">
+                Réinitialiser
+            </a>
+        </div>
+    </form>
+
     <?php if (empty($categories)): ?>
         <?php
         $emptyTitle = 'Aucune catégorie enregistrée';
@@ -25,8 +41,13 @@
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Nom</th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Plats actifs</th>
+                        <?php $sortBaseUrl = '/categories'; $sortFilters = array_merge($filters ?? [], ['per_page' => $pagination['perPage'] ?? 10]); ?>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Nom'; $sortField = 'name'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Plats actifs'; $sortField = 'plats_count'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
@@ -73,7 +94,7 @@
         </div>
         <?php
         $paginationBaseUrl = '/categories';
-        $paginationQuery = [];
+        $paginationQuery = $filters ?? [];
         include __DIR__ . '/../components/pagination.php';
         ?>
     <?php endif; ?>

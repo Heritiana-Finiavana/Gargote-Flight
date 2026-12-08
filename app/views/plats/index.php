@@ -19,8 +19,11 @@
 
     <!-- Barre de filtres -->
     <form method="GET" action="/plats" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'] ?? 'name') ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir'] ?? 'ASC') ?>">
+        <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
         <div>
-            <input type="text" name="q" value="<?= htmlspecialchars($filters['q'] ?? '') ?>" placeholder="Rechercher un plat..."
+            <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q'] ?? '') ?>" placeholder="Rechercher un plat..."
                 class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
         <div>
@@ -63,11 +66,22 @@
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Plat</th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Catégorie</th>
-                        <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Prix (Ar)</th>
-                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Stock</th>
-                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Disponibilité</th>
+                        <?php $sortBaseUrl = '/plats'; $sortFilters = array_merge($filters, ['per_page' => $pagination['perPage'] ?? 10]); ?>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Plat'; $sortField = 'name'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Catégorie'; $sortField = 'category'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Prix (Ar)'; $sortField = 'price'; $sortAlign = 'right'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Stock'; $sortField = 'stock'; $sortAlign = 'center'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-6 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Disponibilité'; $sortField = 'available'; $sortAlign = 'center'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
                         <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>

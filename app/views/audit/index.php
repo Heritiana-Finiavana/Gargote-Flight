@@ -14,9 +14,12 @@ unset($queryBase['page']);
     </div>
 
     <!-- Filtres -->
-    <form method="GET" action="/audit-logs" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input type="text" name="q" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Rechercher (détails, utilisateur...)"
-            class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+    <form method="GET" action="/audit-logs" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-6 gap-3">
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'] ?? 'created_at') ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir'] ?? 'DESC') ?>">
+        <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
+        <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Rechercher (détails, utilisateur...)"
+            class="sm:col-span-2 px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
         <select name="action" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="">Toutes les actions</option>
@@ -31,6 +34,9 @@ unset($queryBase['page']);
                 <option value="<?= htmlspecialchars($ent) ?>" <?= ($filters['entity_type'] === $ent) ? 'selected' : '' ?>><?= htmlspecialchars($ent) ?></option>
             <?php endforeach; ?>
         </select>
+
+        <input type="date" name="date_from" value="<?= htmlspecialchars($filters['date_from'] ?? '') ?>" title="Date de début"
+            class="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
         <div class="flex items-center gap-2">
             <button type="submit" class="flex-1 px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-semibold hover:bg-slate-800 transition">
@@ -54,10 +60,19 @@ unset($queryBase['page']);
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Date</th>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Utilisateur</th>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Action</th>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Entité</th>
+                        <?php $sortBaseUrl = '/audit-logs'; $sortFilters = array_merge($filters, ['per_page' => $pagination['perPage'] ?? 10]); ?>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Date'; $sortField = 'created_at'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Utilisateur'; $sortField = 'user'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Action'; $sortField = 'action'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Entité'; $sortField = 'entity_type'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Détails</th>
                         <th class="px-5 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">IP</th>
                     </tr>

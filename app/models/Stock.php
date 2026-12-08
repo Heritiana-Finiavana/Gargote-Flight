@@ -37,6 +37,15 @@ class Stock
 
         $whereSql = implode(' AND ', $where);
 
+        $sortMap = [
+            'plat' => 'p.name',
+            'category' => 'c.name',
+            'quantity' => 'COALESCE(s.quantity, 0)',
+            'available' => 'p.is_available',
+        ];
+        $sortBy = $sortMap[$filters['sort'] ?? ''] ?? 'COALESCE(s.quantity, 0)';
+        $sortDir = strtoupper((string) ($filters['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+
         $countStmt = Flight::db()->prepare(
             "SELECT COUNT(*) FROM plats p LEFT JOIN stocks s ON s.plat_id = p.id WHERE {$whereSql}"
         );
@@ -52,7 +61,7 @@ class Stock
                 LEFT JOIN stocks s ON s.plat_id = p.id
                 LEFT JOIN categories c ON c.id = p.category_id
                 WHERE {$whereSql}
-                ORDER BY COALESCE(s.quantity, 0) ASC, p.name ASC
+                ORDER BY {$sortBy} {$sortDir}, p.name ASC
                 LIMIT :limit OFFSET :offset";
 
         $stmt = Flight::db()->prepare($sql);

@@ -34,8 +34,9 @@ unset($queryBase['page']);
 
     <!-- Recherche, Filtres & Tri -->
     <form method="GET" action="/orders" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="text" name="q" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Table, client ou #ID..."
+            <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Table, client ou #ID..."
                 class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
             <select name="status" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -90,12 +91,23 @@ unset($queryBase['page']);
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">#</th>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Table / Comptoir</th>
+                        <?php $sortBaseUrl = '/orders'; $sortFilters = array_merge($filters, ['per_page' => $pagination['perPage'] ?? 10]); ?>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = '#'; $sortField = 'id'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Table / Comptoir'; $sortField = 'table_number'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Client</th>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Date</th>
-                        <th class="px-5 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Statut</th>
-                        <th class="px-5 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Total (Ar)</th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Date'; $sortField = 'date_order'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-5 py-3.5 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Statut'; $sortField = 'status'; $sortAlign = 'center'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
+                        <th class="px-5 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <?php $sortLabel = 'Total (Ar)'; $sortField = 'total_amount'; $sortAlign = 'right'; include __DIR__ . '/../components/sort_header.php'; ?>
+                        </th>
                         <th class="px-5 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Détail</th>
                     </tr>
                 </thead>

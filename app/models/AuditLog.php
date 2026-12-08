@@ -36,7 +36,26 @@ class AuditLog
             $params[':entity_type'] = $filters['entity_type'];
         }
 
+        if (!empty($filters['date_from'])) {
+            $where[] = 'DATE(a.created_at) >= :date_from';
+            $params[':date_from'] = $filters['date_from'];
+        }
+
+        if (!empty($filters['date_to'])) {
+            $where[] = 'DATE(a.created_at) <= :date_to';
+            $params[':date_to'] = $filters['date_to'];
+        }
+
         $whereSql = implode(' AND ', $where);
+
+        $sortMap = [
+            'created_at' => 'a.created_at',
+            'user' => 'u.name',
+            'action' => 'a.action',
+            'entity_type' => 'a.entity_type',
+        ];
+        $sortBy = $sortMap[$filters['sort'] ?? ''] ?? 'a.created_at';
+        $sortDir = strtoupper((string) ($filters['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
 
         $countStmt = Flight::db()->prepare(
             "SELECT COUNT(*) FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id WHERE {$whereSql}"
@@ -49,7 +68,7 @@ class AuditLog
                 FROM audit_logs a
                 LEFT JOIN users u ON u.id = a.user_id
                 WHERE {$whereSql}
-                ORDER BY a.created_at DESC, a.id DESC
+                ORDER BY {$sortBy} {$sortDir}, a.id DESC
                 LIMIT :limit OFFSET :offset";
 
         $stmt = Flight::db()->prepare($sql);

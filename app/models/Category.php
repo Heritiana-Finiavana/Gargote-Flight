@@ -10,23 +10,44 @@ use PDO;
 class Category
 {
     /**
-     * Retourne toutes les catégories avec le nombre de plats actifs associés (paginé).
+     * Retourne toutes les catégories avec le nombre de plats actifs associés (paginé, filtré, trié).
      */
-    public static function paginateWithPlatCount(int $page = 1, int $perPage = 10): array
+    public static function paginateWithPlatCount(array $filters = [], int $page = 1, int $perPage = 10): array
     {
         $page = max(1, $page);
         $perPage = max(1, min(50, $perPage));
         $offset = ($page - 1) * $perPage;
 
-        $total = (int) Flight::db()->query('SELECT COUNT(*) FROM categories')->fetchColumn();
+        $where = ['1 = 1'];
+        $params = [];
+        if (!empty($filters['q'])) {
+            $where[] = 'c.name LIKE :q';
+            $params[':q'] = '%' . trim((string) $filters['q']) . '%';
+        }
+        $whereSql = implode(' AND ', $where);
 
-        $sql = 'SELECT c.id, c.name, COUNT(p.id) AS plats_count
+        $sortMap = [
+            'name' => 'c.name',
+            'plats_count' => 'plats_count',
+        ];
+        $sortBy = $sortMap[$filters['sort'] ?? ''] ?? 'c.name';
+        $sortDir = strtoupper((string) ($filters['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+
+        $countStmt = Flight::db()->prepare("SELECT COUNT(*) FROM categories c WHERE {$whereSql}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $sql = "SELECT c.id, c.name, COUNT(p.id) AS plats_count
                 FROM categories c
                 LEFT JOIN plats p ON p.category_id = c.id AND p.deleted_at IS NULL
+                WHERE {$whereSql}
                 GROUP BY c.id, c.name
-                ORDER BY c.name ASC
-                LIMIT :limit OFFSET :offset';
+                ORDER BY {$sortBy} {$sortDir}, c.id ASC
+                LIMIT :limit OFFSET :offset";
         $stmt = Flight::db()->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();

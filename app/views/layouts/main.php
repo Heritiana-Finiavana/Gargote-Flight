@@ -176,6 +176,7 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
         });
     </script>
     <script src="/js/form-guard.js" defer></script>
+    <script src="/js/list-search.js" defer></script>
 </body>
 
 </html>

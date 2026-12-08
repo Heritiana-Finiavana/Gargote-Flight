@@ -20,6 +20,8 @@ class CustomerController
     {
         $filters = [
             'q' => trim((string) ($_GET['q'] ?? '')),
+            'sort' => trim((string) ($_GET['sort'] ?? 'name')),
+            'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'ASC'))) === 'DESC' ? 'DESC' : 'ASC',
         ];
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = (int) ($_GET['per_page'] ?? 10);
