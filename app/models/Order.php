@@ -1,0 +1,211 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\models;
+
+use Flight;
+use PDO;
+
+class Order
+{
+    public const STATUSES = [
+        'EN_ATTENTE' => 'En attente',
+        'EN_PREPARATION' => 'En préparation',
+        'SERVIE' => 'Servie',
+        'PAYEE' => 'Payée',
+        'ANNULEE' => 'Annulée',
+    ];
+
+    /**
+     * Liste paginée des commandes avec recherche, filtres et tri sécurisé.
+     */
+    public static function paginate(array $filters = [], int $page = 1, int $perPage = 10): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $where = ['o.deleted_at IS NULL'];
+        $params = [];
+
+        if (!empty($filters['q'])) {
+            $where[] = '(o.table_number LIKE :q OR c.name LIKE :q OR CAST(o.id AS TEXT) LIKE :q)';
+            $params[':q'] = '%' . trim((string) $filters['q']) . '%';
+        }
+
+        if (!empty($filters['status']) && array_key_exists($filters['status'], self::STATUSES)) {
+            $where[] = 'o.status = :status';
+            $params[':status'] = $filters['status'];
+        }
+
+        if (!empty($filters['date_from'])) {
+            $where[] = 'o.date_order >= :date_from';
+            $params[':date_from'] = $filters['date_from'];
+        }
+
+        if (!empty($filters['date_to'])) {
+            $where[] = 'o.date_order <= :date_to';
+            $params[':date_to'] = $filters['date_to'];
+        }
+
+        $whereSql = implode(' AND ', $where);
+
+        $sortMap = [
+            'id' => 'o.id',
+            'date_order' => 'o.date_order',
+            'table_number' => 'o.table_number',
+            'total_amount' => 'total_amount',
+            'status' => 'o.status',
+        ];
+        $sortBy = $sortMap[$filters['sort'] ?? ''] ?? 'o.date_order';
+        $sortDir = strtoupper((string) ($filters['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+
+        $countSql = "SELECT COUNT(*)
+                     FROM orders o
+                     LEFT JOIN customers c ON c.id = o.customer_id
+                     WHERE {$whereSql}";
+        $countStmt = Flight::db()->prepare($countSql);
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $sql = "SELECT o.id, o.table_number, o.status, o.date_order,
+                       c.name AS customer_name, u.name AS user_name,
+                       COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total_amount,
+                       COUNT(ol.id) AS lines_count
+                FROM orders o
+                LEFT JOIN customers c ON c.id = o.customer_id
+                LEFT JOIN users u ON u.id = o.user_id
+                LEFT JOIN orders_lines ol ON ol.order_id = o.id
+                WHERE {$whereSql}
+                GROUP BY o.id, o.table_number, o.status, o.date_order, c.name, u.name
+                ORDER BY {$sortBy} {$sortDir}, o.id DESC
+                LIMIT :limit OFFSET :offset";
+
+        $stmt = Flight::db()->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val);
+        }
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => max(1, (int) ceil($total / $perPage)),
+        ];
+    }
+
+    /**
+     * Retourne une commande avec ses lignes de plats et le montant total.
+     */
+    public static function findWithLines(int $id): ?array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT o.id, o.customer_id, o.user_id, o.table_number, o.status, o.date_order,
+                    c.name AS customer_name, c.phone AS customer_phone, c.email AS customer_email,
+                    u.name AS user_name
+             FROM orders o
+             LEFT JOIN customers c ON c.id = o.customer_id
+             LEFT JOIN users u ON u.id = o.user_id
+             WHERE o.id = :id AND o.deleted_at IS NULL'
+        );
+        $stmt->execute([':id' => $id]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return null;
+        }
+
+        $linesStmt = Flight::db()->prepare(
+            'SELECT ol.id, ol.plat_id, ol.quantity, ol.unit_price,
+                    (ol.quantity * ol.unit_price) AS line_total,
+                    p.name AS plat_name
+             FROM orders_lines ol
+             LEFT JOIN plats p ON p.id = ol.plat_id
+             WHERE ol.order_id = :order_id
+             ORDER BY ol.id ASC'
+        );
+        $linesStmt->execute([':order_id' => $id]);
+        $lines = $linesStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $total = 0.0;
+        foreach ($lines as $line) {
+            $total += (float) $line['line_total'];
+        }
+
+        $order['lines'] = $lines;
+        $order['total_amount'] = $total;
+
+        return $order;
+    }
+
+    /**
+     * Crée une commande avec ses lignes et déduit automatiquement les stocks.
+     */
+    public static function createWithLines(array $data, array $lines, ?int $userId = null): int
+    {
+        $db = Flight::db();
+        $db->beginTransaction();
+
+        try {
+            $stmt = $db->prepare(
+                'INSERT INTO orders (customer_id, user_id, table_number, status, date_order)
+                 VALUES (:customer_id, :user_id, :table_number, :status, :date_order)'
+            );
+            $stmt->execute([
+                ':customer_id' => !empty($data['customer_id']) ? (int) $data['customer_id'] : null,
+                ':user_id' => $userId,
+                ':table_number' => trim((string) $data['table_number']),
+                ':status' => 'EN_ATTENTE',
+                ':date_order' => $data['date_order'] ?: date('Y-m-d'),
+            ]);
+            $orderId = (int) $db->lastInsertId();
+
+            $lineStmt = $db->prepare(
+                'INSERT INTO orders_lines (order_id, plat_id, quantity, unit_price)
+                 VALUES (:order_id, :plat_id, :quantity, :unit_price)'
+            );
+
+            foreach ($lines as $line) {
+                $platId = (int) $line['plat_id'];
+                $qty = (int) $line['quantity'];
+                $unitPrice = (float) $line['unit_price'];
+
+                Stock::deductForOrder($platId, $qty, $orderId, $userId);
+
+                $lineStmt->execute([
+                    ':order_id' => $orderId,
+                    ':plat_id' => $platId,
+                    ':quantity' => $qty,
+                    ':unit_price' => $unitPrice,
+                ]);
+            }
+
+            $db->commit();
+            return $orderId;
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Met à jour le statut d'une commande.
+     */
+    public static function updateStatus(int $id, string $status): bool
+    {
+        if (!array_key_exists($status, self::STATUSES)) {
+            return false;
+        }
+        $stmt = Flight::db()->prepare(
+            'UPDATE orders SET status = :status WHERE id = :id AND deleted_at IS NULL'
+        );
+        return $stmt->execute([':status' => $status, ':id' => $id]);
+    }
+}

@@ -1,0 +1,241 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\models\Order;
+use app\models\Plat;
+use app\models\Stock;
+use app\utils\AuditLogger;
+use app\utils\Csrf;
+use app\utils\Validator;
+use Flight;
+use PDO;
+
+class OrderController
+{
+    /**
+     * Liste paginée des commandes avec recherche, filtres et tri.
+     */
+    public static function index(): void
+    {
+        $filters = [
+            'q' => trim((string) ($_GET['q'] ?? '')),
+            'status' => trim((string) ($_GET['status'] ?? '')),
+            'date_from' => trim((string) ($_GET['date_from'] ?? '')),
+            'date_to' => trim((string) ($_GET['date_to'] ?? '')),
+            'sort' => trim((string) ($_GET['sort'] ?? 'date_order')),
+            'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'DESC'))) === 'ASC' ? 'ASC' : 'DESC',
+        ];
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_GET['per_page'] ?? 10);
+        if (!in_array($perPage, [5, 10, 20, 50], true)) {
+            $perPage = 10;
+        }
+
+        $result = Order::paginate($filters, $page, $perPage);
+
+        Flight::render('orders/index', [
+            'orders' => $result['items'],
+            'pagination' => $result,
+            'filters' => $filters,
+            'statuses' => Order::STATUSES,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Commandes — GargoteApp']);
+    }
+
+    /**
+     * Affiche le formulaire de création de commande avec les plats en stock.
+     */
+    public static function createForm(): void
+    {
+        $plats = Plat::all();
+        $customers = Flight::db()->query('SELECT id, name FROM customers WHERE deleted_at IS NULL ORDER BY name ASC')->fetchAll(PDO::FETCH_ASSOC);
+
+        Flight::render('orders/create', [
+            'plats' => $plats,
+            'customers' => $customers,
+            'form' => [
+                'table_number' => '',
+                'customer_id' => '',
+                'date_order' => date('Y-m-d'),
+            ],
+            'errors' => [],
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Nouvelle commande — GargoteApp']);
+    }
+
+    /**
+     * Enregistre une nouvelle commande et effectue la sortie de stock.
+     */
+    public static function store(): void
+    {
+        if (!Csrf::verifyOrRedirect('/orders/create')) {
+            return;
+        }
+
+        $tableNumber = trim((string) ($_POST['table_number'] ?? ''));
+        $customerId = trim((string) ($_POST['customer_id'] ?? ''));
+        $dateOrder = trim((string) ($_POST['date_order'] ?? date('Y-m-d')));
+        $platIds = $_POST['plat_id'] ?? [];
+        $quantities = $_POST['quantity'] ?? [];
+
+        $validator = (new Validator())
+            ->required('table_number', $tableNumber, 'Table / Comptoir')
+            ->lengthBetween('table_number', $tableNumber, 1, 100, 'Table / Comptoir')
+            ->required('date_order', $dateOrder, 'Date de commande');
+
+        // Agrégation des lignes soumises par plat_id
+        $aggregated = [];
+        if (is_array($platIds) && is_array($quantities)) {
+            foreach ($platIds as $idx => $rawPlatId) {
+                $pId = (int) $rawPlatId;
+                $qty = (int) ($quantities[$idx] ?? 0);
+                if ($pId > 0 && $qty > 0) {
+                    $aggregated[$pId] = ($aggregated[$pId] ?? 0) + $qty;
+                }
+            }
+        }
+
+        if (empty($aggregated)) {
+            $validator->addError('lines', 'Veuillez sélectionner au moins un plat avec une quantité positive.');
+        }
+
+        $lines = [];
+        if (!$validator->fails()) {
+            foreach ($aggregated as $pId => $qty) {
+                $plat = Plat::find($pId);
+                if (!$plat) {
+                    $validator->addError('lines', "Le plat #{$pId} est introuvable.");
+                    break;
+                }
+                $availableQty = Stock::getQuantity($pId);
+                if ($availableQty < $qty) {
+                    $validator->addError('lines', "Stock insuffisant pour « {$plat['name']} » (disponible : {$availableQty}, demandé : {$qty}).");
+                    break;
+                }
+                $lines[] = [
+                    'plat_id' => $pId,
+                    'quantity' => $qty,
+                    'unit_price' => (float) $plat['price'],
+                ];
+            }
+        }
+
+        if ($validator->fails()) {
+            $customers = Flight::db()->query('SELECT id, name FROM customers WHERE deleted_at IS NULL ORDER BY name ASC')->fetchAll(PDO::FETCH_ASSOC);
+            Flight::render('orders/create', [
+                'plats' => Plat::all(),
+                'customers' => $customers,
+                'form' => [
+                    'table_number' => $tableNumber,
+                    'customer_id' => $customerId,
+                    'date_order' => $dateOrder,
+                ],
+                'errors' => $validator->errors(),
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Nouvelle commande — GargoteApp']);
+            return;
+        }
+
+        $userId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+
+        try {
+            $orderId = Order::createWithLines([
+                'table_number' => $tableNumber,
+                'customer_id' => $customerId,
+                'date_order' => $dateOrder,
+            ], $lines, $userId);
+
+            AuditLogger::log('CREATE', 'order', $orderId, "Création de la commande #{$orderId} ({$tableNumber}) avec sortie de stock");
+            $_SESSION['flash_success'] = "Commande #{$orderId} enregistrée et stock mis à jour.";
+            Flight::redirect('/orders/' . $orderId);
+        } catch (\Throwable $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+            Flight::redirect('/orders/create');
+        }
+    }
+
+    /**
+     * Vue détaillée d'une commande.
+     */
+    public static function show(int|string $id): void
+    {
+        $id = (int) $id;
+        $order = Order::findWithLines($id);
+        if (!$order) {
+            Flight::notFound();
+            return;
+        }
+
+        Flight::render('orders/show', [
+            'order' => $order,
+            'statuses' => Order::STATUSES,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Commande #' . $id . ' — GargoteApp']);
+    }
+
+    /**
+     * Changement de statut d'une commande.
+     */
+    public static function updateStatus(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/orders/' . $id)) {
+            return;
+        }
+
+        $order = Order::findWithLines($id);
+        if (!$order) {
+            Flight::notFound();
+            return;
+        }
+
+        $newStatus = trim((string) ($_POST['status'] ?? ''));
+        $validator = (new Validator())
+            ->required('status', $newStatus, 'Statut')
+            ->inList('status', $newStatus, array_keys(Order::STATUSES), 'Statut');
+
+        if ($validator->fails()) {
+            $_SESSION['flash_error'] = 'Statut de commande invalide.';
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
+        Order::updateStatus($id, $newStatus);
+        AuditLogger::log('UPDATE_STATUS', 'order', $id, "Changement de statut vers {$newStatus}");
+        $_SESSION['flash_success'] = 'Statut de la commande #' . $id . ' mis à jour (' . Order::STATUSES[$newStatus] . ').';
+        Flight::redirect('/orders/' . $id);
+    }
+
+    /**
+     * Annulation d'une commande.
+     */
+    public static function cancel(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/orders/' . $id)) {
+            return;
+        }
+
+        $order = Order::findWithLines($id);
+        if (!$order) {
+            Flight::notFound();
+            return;
+        }
+
+        if ($order['status'] === 'ANNULEE') {
+            $_SESSION['flash_error'] = 'Cette commande est déjà annulée.';
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
+        $userId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+        Order::updateStatus($id, 'ANNULEE');
+        Stock::restoreForOrder($id, $userId);
+        AuditLogger::log('CANCEL', 'order', $id, "Annulation de la commande #{$id} et réintégration du stock");
+        $_SESSION['flash_success'] = 'La commande #' . $id . ' a été annulée et les quantités ont été réintégrées au stock.';
+        Flight::redirect('/orders/' . $id);
+    }
+}
