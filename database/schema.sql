@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS plats (
     name VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL CHECK (price > 0),
     category_id INTEGER NULL,
+    is_available INTEGER NOT NULL DEFAULT 1,
     deleted_at DATETIME NULL,
     FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
 );
@@ -49,6 +50,7 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_id INTEGER NULL,
     user_id INTEGER NULL,
     table_number VARCHAR(100) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'EN_ATTENTE',
     date_order DATE NOT NULL,
     deleted_at DATETIME NULL,
     FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL,
@@ -63,4 +65,25 @@ CREATE TABLE IF NOT EXISTS orders_lines (
     unit_price DECIMAL(10, 2) NOT NULL CHECK (unit_price > 0),
     FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
     FOREIGN KEY (plat_id) REFERENCES plats (id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email VARCHAR(191) NOT NULL,
+    token VARCHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NULL,
+    action VARCHAR(50) NOT NULL,
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id INTEGER NULL,
+    details TEXT NULL,
+    ip_address VARCHAR(45) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 );

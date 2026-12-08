@@ -38,40 +38,40 @@ INSERT INTO customers (id, name, phone, email, address, created_at, updated_at) 
 -- ============================================================================
 -- 4. PLATS & PRODUITS
 -- ============================================================================
-INSERT INTO plats (id, name, price, category_id, deleted_at) VALUES
+INSERT INTO plats (id, name, price, category_id, is_available, deleted_at) VALUES
     -- Plats Traditionnels
-    (1, 'Ravitoto sy Henakisoa', 12000.00, 1, NULL),
-    (2, 'Henan-kisoa sy Voanjobory', 13000.00, 1, NULL),
-    (3, 'Romazava Vienty', 11000.00, 1, NULL),
+    (1, 'Ravitoto sy Henakisoa', 12000.00, 1, 1, NULL),
+    (2, 'Henan-kisoa sy Voanjobory', 13000.00, 1, 1, NULL),
+    (3, 'Romazava Vienty', 11000.00, 1, 1, NULL),
     
     -- Grillades
-    (4, 'Brochettes de Zébu (x3)', 9000.00, 2, NULL),
-    (5, 'Poulet Grillé Entier', 28000.00, 2, NULL),
-    (6, 'Demi-Poulet Frites', 15000.00, 2, NULL),
+    (4, 'Brochettes de Zébu (x3)', 9000.00, 2, 1, NULL),
+    (5, 'Poulet Grillé Entier', 28000.00, 2, 1, NULL),
+    (6, 'Demi-Poulet Frites', 15000.00, 2, 0, NULL),
 
     -- Accompagnements
-    (7, 'Plat de Vary Gasy (Riz rouge)', 2000.00, 3, NULL),
-    (8, 'Portion de Frites Maison', 4000.00, 3, NULL),
-    (9, 'Achards de Légumes', 2500.00, 3, NULL),
+    (7, 'Plat de Vary Gasy (Riz rouge)', 2000.00, 3, 1, NULL),
+    (8, 'Portion de Frites Maison', 4000.00, 3, 1, NULL),
+    (9, 'Achards de Légumes', 2500.00, 3, 1, NULL),
 
     -- Boissons
-    (10, 'Jus de Corossol Frais (50cl)', 5000.00, 4, NULL),
-    (11, 'Eau Vive 1.5L', 3500.00, 4, NULL),
-    (12, 'THB Pilsener 65cl', 6000.00, 4, NULL),
+    (10, 'Jus de Corossol Frais (50cl)', 5000.00, 4, 1, NULL),
+    (11, 'Eau Vive 1.5L', 3500.00, 4, 1, NULL),
+    (12, 'THB Pilsener 65cl', 6000.00, 4, 1, NULL),
 
     -- Desserts
-    (13, 'Mofo Gasy au Miel (x4)', 3000.00, 5, NULL),
-    (14, 'Salade de Fruits de Saison', 4500.00, 5, NULL);
+    (13, 'Mofo Gasy au Miel (x4)', 3000.00, 5, 1, NULL),
+    (14, 'Salade de Fruits de Saison', 4500.00, 5, 1, NULL);
 
 -- ============================================================================
 -- 5. COMMANDES
 -- ============================================================================
-INSERT INTO orders (id, customer_id, user_id, table_number, date_order, deleted_at) VALUES
-    (1, 1, 3, 'Table 01', '2026-12-05', NULL),
-    (2, 2, 4, 'Table 04', '2026-12-06', NULL),
-    (3, 3, 3, 'Table 02', '2026-12-07', NULL),
-    (4, 5, 4, 'Comptoir A', '2026-12-07', NULL),
-    (5, 4, 3, 'Terrasse 03', '2026-12-07', NULL);
+INSERT INTO orders (id, customer_id, user_id, table_number, status, date_order, deleted_at) VALUES
+    (1, 1, 3, 'Table 01', 'PAYEE', '2026-12-05', NULL),
+    (2, 2, 4, 'Table 04', 'SERVIE', '2026-12-06', NULL),
+    (3, 3, 3, 'Table 02', 'EN_PREPARATION', '2026-12-07', NULL),
+    (4, 5, 4, 'Comptoir A', 'EN_ATTENTE', '2026-12-07', NULL),
+    (5, 4, 3, 'Terrasse 03', 'ANNULEE', '2026-12-07', NULL);
 
 -- ============================================================================
 -- 6. LIGNES DE COMMANDES (Détails)
@@ -100,3 +100,11 @@ INSERT INTO orders_lines (order_id, plat_id, quantity, unit_price) VALUES
     (5, 5, 1, 28000.00), -- 1x Poulet Grillé Entier
     (5, 8, 2, 4000.00),  -- 2x Frites
     (5, 12, 3, 6000.00); -- 3x THB 65cl
+
+-- ============================================================================
+-- 7. JOURNAL D'AUDIT (Exemples initiaux)
+-- ============================================================================
+INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, ip_address) VALUES
+    (1, 'CREATE', 'plat', 1, 'Ajout du plat Ravitoto sy Henakisoa', '127.0.0.1'),
+    (2, 'UPDATE_STATUS', 'order', 1, 'Passage au statut PAYEE', '127.0.0.1'),
+    (2, 'TOGGLE_AVAILABILITY', 'plat', 6, 'Demi-Poulet Frites marqué en rupture', '127.0.0.1');
