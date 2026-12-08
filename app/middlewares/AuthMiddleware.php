@@ -11,12 +11,7 @@ class AuthMiddleware
     public static function requireAuth(): bool
     {
         if (empty($_SESSION['user']['id'])) {
-            $_SESSION['flash_error'] = 'Veuillez vous connecter pour accéder à cette page.';
-            $_SESSION['flash_message'] = [
-                'type' => 'error',
-                'message' => $_SESSION['flash_error'],
-            ];
-            Flight::redirect('/login');
+            Flight::unauthorized();
             Flight::response()->send();
             exit;
         }
