@@ -21,13 +21,11 @@ use flight\net\Router;
  */
 
 $router->group('', function (Router $router) {
-	$router->get('/', function () {
-		Flight::render('welcome');
-	});
-
-	$router->get('/home', function () {
-		Flight::render('welcome');
-	});
+	$router->get('/login', [AuthController::class, 'showLoginForm']);
+	$router->post('/login', [AuthController::class, 'login']);
+	$router->get('/logout', [AuthController::class, 'logout']);
+	$router->get('/register', [UserController::class, 'showRegisterForm']);
+	$router->post('/register', [UserController::class, 'register']);
 
 	$router->group('/auth', function (Router $router) {
 		$router->get('/login', [AuthController::class, 'showLoginForm']);
@@ -39,28 +37,6 @@ $router->group('', function (Router $router) {
 		$router->get('/register', [UserController::class, 'showRegisterForm']);
 		$router->post('/register', [UserController::class, 'register']);
 	});
-
-	
-	$router->group('/app', function (Router $router) {
-		$router->get('/dashboard', function () {
-			Flight::render('welcome');
-		});
-	}, [
-		function () {
-			return AuthMiddleware::requireAuth();
-		},
-	]);
-
-	// Routes réservées aux rôles MANAGER et ADMIN
-	$router->group('/admin', function (Router $router) {
-		$router->get('/users', function () {
-			echo 'Espace admin / manager autorisé';
-		});
-	}, [
-		function () {
-			return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']);
-		},
-	]);
 }, [SecurityHeadersMiddleware::class]);
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
@@ -119,50 +95,63 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/categories', function () use ($router) {
 		$router->get('', [CategoryController::class, 'index']);
-		$router->get('/create', [CategoryController::class, 'createForm']);
-		$router->post('/create', [CategoryController::class, 'store']);
-		$router->get('/@id:[0-9]+/edit', [CategoryController::class, 'editForm']);
-		$router->post('/@id:[0-9]+/edit', [CategoryController::class, 'update']);
-		$router->post('/@id:[0-9]+/delete', [CategoryController::class, 'delete']);
-	});
+		$router->group('', function () use ($router) {
+			$router->get('/create', [CategoryController::class, 'createForm']);
+			$router->post('/create', [CategoryController::class, 'store']);
+			$router->get('/@id:[0-9]+/edit', [CategoryController::class, 'editForm']);
+			$router->post('/@id:[0-9]+/edit', [CategoryController::class, 'update']);
+			$router->post('/@id:[0-9]+/delete', [CategoryController::class, 'delete']);
+		}, [function () { return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']); }]);
+	}, [function () { return AuthMiddleware::requireAuth(); }]);
 
 	$router->group('/plats', function () use ($router) {
 		$router->get('', [PlatController::class, 'index']);
-		$router->get('/create', [PlatController::class, 'createForm']);
-		$router->post('/create', [PlatController::class, 'store']);
-		$router->get('/@id:[0-9]+/edit', [PlatController::class, 'editForm']);
-		$router->post('/@id:[0-9]+/edit', [PlatController::class, 'update']);
-		$router->post('/@id:[0-9]+/toggle', [PlatController::class, 'toggleAvailability']);
-		$router->post('/@id:[0-9]+/delete', [PlatController::class, 'delete']);
-	});
+		$router->group('', function () use ($router) {
+			$router->get('/create', [PlatController::class, 'createForm']);
+			$router->post('/create', [PlatController::class, 'store']);
+			$router->get('/@id:[0-9]+/edit', [PlatController::class, 'editForm']);
+			$router->post('/@id:[0-9]+/edit', [PlatController::class, 'update']);
+			$router->post('/@id:[0-9]+/toggle', [PlatController::class, 'toggleAvailability']);
+			$router->post('/@id:[0-9]+/delete', [PlatController::class, 'delete']);
+		}, [function () { return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']); }]);
+	}, [function () { return AuthMiddleware::requireAuth(); }]);
 
 	$router->group('/orders', function () use ($router) {
 		$router->get('', [OrderController::class, 'index']);
 		$router->get('/create', [OrderController::class, 'createForm']);
 		$router->post('/create', [OrderController::class, 'store']);
 		$router->get('/@id:[0-9]+', [OrderController::class, 'show']);
-		$router->post('/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
-		$router->post('/@id:[0-9]+/cancel', [OrderController::class, 'cancel']);
-	});
+		$router->group('', function () use ($router) {
+			$router->post('/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
+			$router->post('/@id:[0-9]+/cancel', [OrderController::class, 'cancel']);
+		}, [function () { return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']); }]);
+	}, [function () { return AuthMiddleware::requireAuth(); }]);
 
-	$router->get('/profile', [ProfileController::class, 'index']);
-	$router->post('/profile', [ProfileController::class, 'updateProfile']);
-	$router->post('/profile/password', [ProfileController::class, 'updatePassword']);
-	$router->get('/settings', [ProfileController::class, 'settings']);
-	$router->post('/settings', [ProfileController::class, 'updateSettings']);
+	$router->group('/profile', function () use ($router) {
+		$router->get('', [ProfileController::class, 'index']);
+		$router->post('', [ProfileController::class, 'updateProfile']);
+		$router->post('/password', [ProfileController::class, 'updatePassword']);
+	}, [function () { return AuthMiddleware::requireAuth(); }]);
+
+	$router->group('/settings', function () use ($router) {
+		$router->get('', [ProfileController::class, 'settings']);
+		$router->post('', [ProfileController::class, 'updateSettings']);
+	}, [function () { return AuthMiddleware::requireAuth(); }]);
 
 	$router->get('/forgot-password', [PasswordResetController::class, 'forgotForm']);
 	$router->post('/forgot-password', [PasswordResetController::class, 'sendResetLink']);
 	$router->get('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetForm']);
 	$router->post('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetPassword']);
 
-	$router->get('/audit-logs', [AuditLogController::class, 'index']);
+	$router->group('/audit-logs', function () use ($router) {
+		$router->get('', [AuditLogController::class, 'index']);
+	}, [function () { return AuthMiddleware::requireRole(['ADMIN']); }]);
 
 	$router->group('/stocks', function () use ($router) {
 		$router->get('', [StockController::class, 'index']);
 		$router->get('/entry', [StockController::class, 'entryForm']);
 		$router->post('/entry', [StockController::class, 'storeEntry']);
-	});
+	}, [function () { return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']); }]);
 
 	$router->group('/api', function () use ($router) {
 		$router->get('/users', [ApiExampleController::class, 'getUsers']);
