@@ -12,16 +12,7 @@
             <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['_csrf_token']) ?>">
         <?php endif; ?>
 
-        <div>
-            <label for="per_page" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre d'éléments par page</label>
-            <select id="per_page" name="per_page" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <?php foreach ([5, 10, 20, 50] as $opt): ?>
-                    <option value="<?= $opt ?>" <?= ((int) ($settings['per_page'] ?? 10) === $opt) ? 'selected' : '' ?>><?= $opt ?> lignes par page</option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="space-y-3 pt-2">
+        <div class="space-y-3">
             <label class="flex items-center gap-3 cursor-pointer">
                 <input type="checkbox" name="compact_mode" value="1" <?= !empty($settings['compact_mode']) ? 'checked' : '' ?>
                     class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">

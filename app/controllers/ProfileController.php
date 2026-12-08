@@ -139,7 +139,6 @@ class ProfileController
     public static function settings(): void
     {
         $settings = $_SESSION['user_settings'] ?? [
-            'per_page' => 10,
             'compact_mode' => false,
             'confirm_actions' => true,
         ];
@@ -157,13 +156,7 @@ class ProfileController
             return;
         }
 
-        $perPage = (int) ($_POST['per_page'] ?? 10);
-        if (!in_array($perPage, [5, 10, 20, 50], true)) {
-            $perPage = 10;
-        }
-
         $_SESSION['user_settings'] = [
-            'per_page' => $perPage,
             'compact_mode' => isset($_POST['compact_mode']),
             'confirm_actions' => isset($_POST['confirm_actions']),
         ];

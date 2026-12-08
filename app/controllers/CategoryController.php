@@ -18,7 +18,10 @@ class CategoryController
     public static function index(): void
     {
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $perPage = (int) ($_SESSION['user_settings']['per_page'] ?? 10);
+        $perPage = (int) ($_GET['per_page'] ?? 10);
+        if (!in_array($perPage, [5, 10, 20, 50], true)) {
+            $perPage = 10;
+        }
         $result = Category::paginateWithPlatCount($page, $perPage);
 
         Flight::render('categories/index', [
