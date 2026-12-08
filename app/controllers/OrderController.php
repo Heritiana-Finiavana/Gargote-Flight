@@ -60,7 +60,8 @@ class OrderController
                 'table_number' => '',
                 'customer_id' => '',
                 'date_order' => date('Y-m-d'),
-                'lines' => [['plat_id' => '', 'quantity' => 1]],
+                'lines' => [['plat_id' => '', 'quantity' => 1, 'unit_price' => '']],
+
             ],
             'errors' => [],
         ], 'content');
@@ -81,6 +82,7 @@ class OrderController
         $dateOrder = trim((string) ($_POST['date_order'] ?? date('Y-m-d')));
         $platIds = $_POST['plat_id'] ?? [];
         $quantities = $_POST['quantity'] ?? [];
+        $unitPrices = $_POST['unit_price'] ?? [];
 
         $validator = (new Validator())
             ->required('table_number', $tableNumber, 'Table / Comptoir')
@@ -88,54 +90,89 @@ class OrderController
             ->required('date_order', $dateOrder, 'Date de commande');
 
         // Agrégation des lignes soumises par plat_id
-        $aggregated = [];
-        if (is_array($platIds) && is_array($quantities)) {
+        $stockRequested = [];
+        $lines = [];
+
+        if (is_array($platIds) && is_array($quantities) && is_array($unitPrices)) {
             foreach ($platIds as $idx => $rawPlatId) {
                 $pId = (int) $rawPlatId;
                 $qty = (int) ($quantities[$idx] ?? 0);
-                if ($pId > 0 && $qty > 0) {
-                    $aggregated[$pId] = ($aggregated[$pId] ?? 0) + $qty;
+                $rawUnitPrice = trim((string) ($unitPrices[$idx] ?? ''));
+
+                if ($pId <= 0 || $qty <= 0) {
+                    continue;
                 }
-            }
-        }
 
-        if (empty($aggregated)) {
-            $validator->addError('lines', 'Veuillez sélectionner au moins un plat avec une quantité positive.');
-        }
-
-        $lines = [];
-        if (!$validator->fails()) {
-            foreach ($aggregated as $pId => $qty) {
                 $plat = Plat::find($pId);
+
                 if (!$plat) {
                     $validator->addError('lines', "Le plat #{$pId} est introuvable.");
                     break;
                 }
+
+                // Le prix du plat est utilisé si aucun prix personnalisé n'est renseigné.
+                $unitPrice = $rawUnitPrice === ''
+                    ? (float) $plat['price']
+                    : (float) $rawUnitPrice;
+
+                if ($rawUnitPrice !== '' && !is_numeric($rawUnitPrice)) {
+                    $validator->addError('lines', "Le prix du plat « {$plat['name']} » doit être numérique.");
+                    break;
+                }
+
+                if ($unitPrice <= 0) {
+                    $validator->addError('lines', "Le prix du plat « {$plat['name']} » doit être supérieur à zéro.");
+                    break;
+                }
+
+                // Quantité totale utilisée pour la vérification du stock.
+                $stockRequested[$pId] = ($stockRequested[$pId] ?? 0) + $qty;
+
+                $lines[] = [
+                    'plat_id' => $pId,
+                    'quantity' => $qty,
+                    'unit_price' => round($unitPrice, 2),
+                ];
+            }
+        }
+
+        if (empty($lines)) {
+            $validator->addError('lines', 'Veuillez sélectionner au moins un plat avec une quantité positive.');
+        }
+
+        if (!$validator->fails()) {
+            foreach ($stockRequested as $pId => $qty) {
+                $plat = Plat::find($pId);
+
+                if (!$plat) {
+                    $validator->addError('lines', "Le plat #{$pId} est introuvable.");
+                    break;
+                }
+
                 $availableQty = Stock::getQuantity($pId);
+
                 if ($availableQty < $qty) {
                     $validator->addError('lines', "Stock insuffisant pour « {$plat['name']} » (disponible : {$availableQty}, demandé : {$qty}).");
                     break;
                 }
-                $lines[] = [
-                    'plat_id' => $pId,
-                    'quantity' => $qty,
-                    'unit_price' => (float) $plat['price'],
-                ];
             }
         }
 
         if ($validator->fails()) {
             $submittedLines = [];
-            if (is_array($platIds) && is_array($quantities)) {
+
+            if (is_array($platIds) && is_array($quantities) && is_array($unitPrices)) {
                 foreach ($platIds as $idx => $rawPlatId) {
                     $submittedLines[] = [
                         'plat_id' => (string) $rawPlatId,
                         'quantity' => max(1, (int) ($quantities[$idx] ?? 1)),
+                        'unit_price' => (string) ($unitPrices[$idx] ?? ''),
                     ];
                 }
             }
+
             if (empty($submittedLines)) {
-                $submittedLines = [['plat_id' => '', 'quantity' => 1]];
+                $submittedLines = [['plat_id' => '', 'quantity' => 1, 'unit_price' => '']];
             }
             $customers = Flight::db()->query('SELECT id, name FROM customers WHERE deleted_at IS NULL ORDER BY name ASC')->fetchAll(PDO::FETCH_ASSOC);
             Flight::render('orders/create', [

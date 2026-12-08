@@ -61,15 +61,16 @@ class UserModel
             throw new \Exception("Role with code '$roleCode' not found.");
         }
 
-        $query = 'INSERT INTO users (name, email, password, role_id) 
-            VALUES (:name, :email, :password, :role_id)';
+        $query = 'INSERT INTO users (name, email, password, role_id, email_verified_at) 
+            VALUES (:name, :email, :password, :role_id, :email_verified_at)';
 
         $stmt = $this->db()->prepare($query);
         $stmt->execute([
             'name' => $name,
             'email' => $email,
             'password' => $passwordHash,
-            'role_id' => $roleId
+            'role_id' => $roleId,
+            'email_verified_at' => date('Y-m-d H:i:s'),
         ]);
 
         return (int) $this->db()->lastInsertId();
