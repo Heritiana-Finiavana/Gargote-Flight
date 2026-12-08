@@ -1,6 +1,6 @@
 <?php
 /**
- * Composant réutilisable de pagination.
+ * Composant réutilisable de pagination avec sélecteur du nombre d'éléments par page.
  * Variables attendues :
  * - $pagination : ['page' => int, 'totalPages' => int, 'total' => int, 'perPage' => int]
  * - $paginationBaseUrl : string (ex: '/plats')
@@ -9,9 +9,11 @@
 $currentPage = (int) ($pagination['page'] ?? 1);
 $totalPages = max(1, (int) ($pagination['totalPages'] ?? 1));
 $totalItems = (int) ($pagination['total'] ?? 0);
+$perPage = (int) ($pagination['perPage'] ?? 10);
 $baseUrl = $paginationBaseUrl ?? '';
 $queryParams = $paginationQuery ?? [];
 unset($queryParams['page']);
+$queryParams['per_page'] = $perPage;
 
 $buildUrl = static function (int $targetPage) use ($baseUrl, $queryParams): string {
     $qs = http_build_query(array_merge($queryParams, ['page' => $targetPage]));
@@ -19,11 +21,28 @@ $buildUrl = static function (int $targetPage) use ($baseUrl, $queryParams): stri
 };
 ?>
 <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200">
-    <p class="text-xs text-slate-500">
-        Page <span class="font-semibold text-slate-700"><?= $currentPage ?></span> sur
-        <span class="font-semibold text-slate-700"><?= $totalPages ?></span>
-        &middot; <?= $totalItems ?> élément(s) au total
-    </p>
+    <div class="flex flex-wrap items-center gap-3">
+        <p class="text-xs text-slate-500">
+            Page <span class="font-semibold text-slate-700"><?= $currentPage ?></span> sur
+            <span class="font-semibold text-slate-700"><?= $totalPages ?></span>
+            &middot; <?= $totalItems ?> élément(s) au total
+        </p>
+
+        <form method="GET" action="<?= htmlspecialchars($baseUrl) ?>" class="inline-flex items-center gap-1.5">
+            <?php foreach ($queryParams as $k => $v): ?>
+                <?php if ($k !== 'per_page' && $v !== '' && $v !== null): ?>
+                    <input type="hidden" name="<?= htmlspecialchars((string) $k) ?>" value="<?= htmlspecialchars((string) $v) ?>">
+                <?php endif; ?>
+            <?php endforeach; ?>
+            <label for="per_page_select" class="text-xs text-slate-500">Afficher :</label>
+            <select id="per_page_select" name="per_page" onchange="this.form.submit()"
+                class="px-2 py-1 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <?php foreach ([5, 10, 20, 50] as $opt): ?>
+                    <option value="<?= $opt ?>" <?= ($perPage === $opt) ? 'selected' : '' ?>><?= $opt ?> / page</option>
+                <?php endforeach; ?>
+            </select>
+        </form>
+    </div>
 
     <nav class="inline-flex items-center gap-1" aria-label="Pagination">
         <?php if ($currentPage > 1): ?>
