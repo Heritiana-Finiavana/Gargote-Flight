@@ -6,6 +6,8 @@ use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
 
+session_start();
+
 /*********************************************
  *         FlightPHP Service Setup           *
  *********************************************
@@ -21,6 +23,7 @@ use Tracy\Debugger;
 /*********************************************
  *           Session Service Setup           *
  *********************************************
+ 
  * To enable sessions in FlightPHP, register the session service.
  * Docs: https://docs.flightphp.com/awesome-plugins/session
  *
