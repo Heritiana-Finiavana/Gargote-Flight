@@ -63,30 +63,34 @@
             </div>
 
             <div id="orderLinesContainer" class="space-y-2.5">
-                <div class="order-line grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                    <div class="sm:col-span-7">
-                        <select name="plat_id[]" required onchange="recalcOrderTotal()" class="plat-select w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="" data-price="0">-- Choisir un plat --</option>
-                            <?php foreach ($plats as $plat): ?>
-                                <?php $stockQty = (int) ($plat['stock_quantity'] ?? 0); ?>
-                                <option value="<?= (int) $plat['id'] ?>"
-                                    data-price="<?= (float) $plat['price'] ?>"
-                                    <?= $stockQty <= 0 ? 'disabled' : '' ?>>
-                                    <?= htmlspecialchars($plat['name']) ?> — <?= number_format((float) $plat['price'], 0, ',', ' ') ?> Ar (Stock : <?= $stockQty ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                <?php $formLines = !empty($form['lines']) ? $form['lines'] : [['plat_id' => '', 'quantity' => 1]]; ?>
+                <?php foreach ($formLines as $fLine): ?>
+                    <div class="order-line grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                        <div class="sm:col-span-7">
+                            <select name="plat_id[]" required onchange="recalcOrderTotal()" class="plat-select w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="" data-price="0">-- Choisir un plat --</option>
+                                <?php foreach ($plats as $plat): ?>
+                                    <?php $stockQty = (int) ($plat['stock_quantity'] ?? 0); ?>
+                                    <option value="<?= (int) $plat['id'] ?>"
+                                        data-price="<?= (float) $plat['price'] ?>"
+                                        <?= ((string) ($fLine['plat_id'] ?? '') === (string) $plat['id']) ? 'selected' : '' ?>
+                                        <?= $stockQty <= 0 ? 'disabled' : '' ?>>
+                                        <?= htmlspecialchars($plat['name']) ?> — <?= number_format((float) $plat['price'], 0, ',', ' ') ?> Ar (Stock : <?= $stockQty ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <input type="number" name="quantity[]" min="1" value="<?= (int) ($fLine['quantity'] ?? 1) ?>" required oninput="recalcOrderTotal()"
+                                class="qty-input w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="sm:col-span-2 text-right">
+                            <button type="button" onclick="removeOrderLine(this)" class="px-2.5 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                                Retirer
+                            </button>
+                        </div>
                     </div>
-                    <div class="sm:col-span-3">
-                        <input type="number" name="quantity[]" min="1" value="1" required oninput="recalcOrderTotal()"
-                            class="qty-input w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                    <div class="sm:col-span-2 text-right">
-                        <button type="button" onclick="removeOrderLine(this)" class="px-2.5 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
-                            Retirer
-                        </button>
-                    </div>
-                </div>
+                <?php endforeach; ?>
             </div>
 
             <div class="flex items-center justify-end pt-3 border-t border-slate-100">

@@ -1,15 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace app\controllers;
 
 use app\models\UserModel;
+use app\utils\AuditLogger;
+use app\utils\Csrf;
+use app\utils\Validator;
 use Flight;
-use Flight\Response;
-
 
 class UserController
 {
-
     private UserModel $userModel;
 
     public function __construct()
@@ -17,70 +19,57 @@ class UserController
         $this->userModel = new UserModel();
     }
 
-    public function setFlashMessage(string $type, string $message): void
-    {
-        $_SESSION['flash_message'] = [
-            'type' => $type,
-            'message' => $message
-        ];
-        if ($type === 'error') {
-            $_SESSION['flash_error'] = $message;
-        } else {
-            $_SESSION['flash_success'] = $message;
-        }
-    }
-
     public function showRegisterForm(): void
     {
         Flight::render('users/add-form', [
-            'flash_message' => $_SESSION['flash_message'] ?? null
-        ]);
-        unset($_SESSION['flash_message']);
+            'form' => ['name' => '', 'email' => ''],
+            'errors' => [],
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Inscription — GargoteApp']);
     }
 
     public function register(): void
     {
-        $name = trim($_POST['name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $passwordConfirm = $_POST['password_confirm'] ?? '';
-
-        if (empty($name) || empty($email) || empty($password) || empty($passwordConfirm)) {
-            $this->setFlashMessage('error', 'All fields are required.');
-            Flight::redirect('/users/register');
+        if (!Csrf::verifyOrRedirect('/register')) {
             return;
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->setFlashMessage('error', 'Invalid email format.');
-            Flight::redirect('/users/register');
-            return;
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        $passwordConfirm = (string) ($_POST['password_confirm'] ?? '');
+
+        $validator = (new Validator())
+            ->required('name', $name, 'Nom complet')
+            ->lengthBetween('name', $name, 2, 100, 'Nom complet')
+            ->required('email', $email, 'Adresse email')
+            ->email('email', $email, 'Adresse email')
+            ->required('password', $password, 'Mot de passe')
+            ->lengthBetween('password', $password, 6, 100, 'Mot de passe')
+            ->required('password_confirm', $passwordConfirm, 'Confirmation');
+
+        if (!$validator->fails() && $password !== $passwordConfirm) {
+            $validator->addError('password_confirm', 'Les deux mots de passe ne correspondent pas.');
         }
 
-        if ($password !== $passwordConfirm) {
-            $this->setFlashMessage('error', 'Passwords do not match.');
-            Flight::redirect('/users/register');
-            return;
+        if (!$validator->fails() && $this->userModel->findUserByEmail($email)) {
+            $validator->addError('email', 'Cette adresse email est déjà utilisée.');
         }
 
-        $existingUser = $this->userModel->findUserByEmail($email);
-
-        if ($existingUser) {
-            $this->setFlashMessage('error', 'Email is already registered.');
-            Flight::redirect('/users/register');
+        if ($validator->fails()) {
+            Flight::render('users/add-form', [
+                'form' => ['name' => $name, 'email' => $email],
+                'errors' => $validator->errors(),
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Inscription — GargoteApp']);
             return;
         }
 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
         $userId = $this->userModel->createUser($name, $email, $passwordHash);
 
-        if (!$userId) {
-            $this->setFlashMessage('error', 'Registration failed. Please try again.');
-            Flight::redirect('/users/register');
-            return;
-        }
-
-        $this->setFlashMessage('success', 'Inscription réussie. Vous pouvez maintenant vous connecter.');
+        AuditLogger::log('REGISTER', 'user', $userId, "Inscription de {$email}", $userId);
+        $_SESSION['flash_success'] = 'Inscription réussie. Vous pouvez maintenant vous connecter.';
         Flight::redirect('/login');
     }
 }

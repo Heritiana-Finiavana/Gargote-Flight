@@ -60,6 +60,7 @@ class OrderController
                 'table_number' => '',
                 'customer_id' => '',
                 'date_order' => date('Y-m-d'),
+                'lines' => [['plat_id' => '', 'quantity' => 1]],
             ],
             'errors' => [],
         ], 'content');
@@ -124,6 +125,18 @@ class OrderController
         }
 
         if ($validator->fails()) {
+            $submittedLines = [];
+            if (is_array($platIds) && is_array($quantities)) {
+                foreach ($platIds as $idx => $rawPlatId) {
+                    $submittedLines[] = [
+                        'plat_id' => (string) $rawPlatId,
+                        'quantity' => max(1, (int) ($quantities[$idx] ?? 1)),
+                    ];
+                }
+            }
+            if (empty($submittedLines)) {
+                $submittedLines = [['plat_id' => '', 'quantity' => 1]];
+            }
             $customers = Flight::db()->query('SELECT id, name FROM customers WHERE deleted_at IS NULL ORDER BY name ASC')->fetchAll(PDO::FETCH_ASSOC);
             Flight::render('orders/create', [
                 'plats' => Plat::all(),
@@ -132,6 +145,7 @@ class OrderController
                     'table_number' => $tableNumber,
                     'customer_id' => $customerId,
                     'date_order' => $dateOrder,
+                    'lines' => $submittedLines,
                 ],
                 'errors' => $validator->errors(),
             ], 'content');

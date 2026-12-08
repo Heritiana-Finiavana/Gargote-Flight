@@ -1,16 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace app\controllers;
 
 use app\models\User;
 use app\models\UserModel;
 use app\utils\AuditLogger;
+use app\utils\Csrf;
+use app\utils\Validator;
 use Flight;
 
 class AuthController
 {
-
-
     private UserModel $userModel;
 
     public function __construct()
@@ -18,44 +20,46 @@ class AuthController
         $this->userModel = new UserModel();
     }
 
-    public function setFlashMessage(string $type, string $message): void
-    {
-        $_SESSION['flash_message'] = [
-            'type' => $type,
-            'message' => $message
-        ];
-        if ($type === 'error') {
-            $_SESSION['flash_error'] = $message;
-        } else {
-            $_SESSION['flash_success'] = $message;
-        }
-    }
-
     public function showLoginForm(): void
     {
         Flight::render('auth/login', [
-            'flash_message' => $_SESSION['flash_message'] ?? null
-        ]);
-        unset($_SESSION['flash_message']);
+            'email' => '',
+            'errors' => [],
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Connexion — GargoteApp']);
     }
 
     public function login(): void
     {
+        if (!Csrf::verifyOrRedirect('/login')) {
+            return;
+        }
 
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
 
-        if (empty($email) || empty($password)) {
-            $this->setFlashMessage('error', 'Email et mot de passe requis.');
-            Flight::redirect('/login');
+        $validator = (new Validator())
+            ->required('email', $email, 'Adresse email')
+            ->email('email', $email, 'Adresse email')
+            ->required('password', $password, 'Mot de passe');
+
+        if ($validator->fails()) {
+            Flight::render('auth/login', [
+                'email' => $email,
+                'errors' => $validator->errors(),
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Connexion — GargoteApp']);
             return;
         }
 
         $user = $this->userModel->findUserByEmail($email);
 
         if (!$user || !User::verifyPassword($password, (string) $user['password'])) {
-            $this->setFlashMessage('error', 'Email ou mot de passe incorrect.');
-            Flight::redirect('/login');
+            Flight::render('auth/login', [
+                'email' => $email,
+                'errors' => ['password' => 'Adresse email ou mot de passe incorrect.'],
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Connexion — GargoteApp']);
             return;
         }
 
@@ -65,7 +69,7 @@ class AuthController
             'email' => $user['email'],
             'role' => $user['role_code'],
             'role_code' => $user['role_code'],
-            'role_label' => $user['role_label']
+            'role_label' => $user['role_label'],
         ];
 
         AuditLogger::log('LOGIN', 'user', (int) $user['id'], 'Connexion réussie', (int) $user['id']);
@@ -82,7 +86,7 @@ class AuthController
         unset($_SESSION['user']);
         session_regenerate_id(true);
 
-        $this->setFlashMessage('success', 'Vous avez été déconnecté avec succès.');
+        $_SESSION['flash_success'] = 'Vous avez été déconnecté avec succès.';
         Flight::redirect('/login');
     }
 }
