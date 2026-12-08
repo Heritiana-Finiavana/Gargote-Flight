@@ -108,3 +108,37 @@ INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, ip_add
     (1, 'CREATE', 'plat', 1, 'Ajout du plat Ravitoto sy Henakisoa', '127.0.0.1'),
     (2, 'UPDATE_STATUS', 'order', 1, 'Passage au statut PAYEE', '127.0.0.1'),
     (2, 'TOGGLE_AVAILABILITY', 'plat', 6, 'Demi-Poulet Frites marqué en rupture', '127.0.0.1');
+
+-- ============================================================================
+-- 8. STOCKS INITIAUX & MOUVEMENTS
+-- ============================================================================
+INSERT INTO stocks (plat_id, quantity, min_threshold) VALUES
+    (1, 20, 5),
+    (2, 15, 5),
+    (3, 18, 5),
+    (4, 25, 5),
+    (5, 8, 3),
+    (6, 0, 5), -- En rupture (is_available = 0)
+    (7, 40, 10),
+    (8, 30, 8),
+    (9, 25, 5),
+    (10, 12, 4),
+    (11, 24, 6),
+    (12, 36, 10),
+    (13, 20, 5),
+    (14, 10, 4);
+
+INSERT INTO stock_movements (plat_id, type, quantity, reason, user_id) VALUES
+    (1, 'ENTREE', 20, 'Stock initial du jour', 1),
+    (2, 'ENTREE', 15, 'Stock initial du jour', 1),
+    (3, 'ENTREE', 18, 'Stock initial du jour', 1),
+    (4, 'ENTREE', 25, 'Stock initial du jour', 1),
+    (5, 'ENTREE', 8, 'Stock initial du jour', 1),
+    (7, 'ENTREE', 40, 'Stock initial du jour', 1),
+    (8, 'ENTREE', 30, 'Stock initial du jour', 1),
+    (9, 'ENTREE', 25, 'Stock initial du jour', 1),
+    (10, 'ENTREE', 12, 'Stock initial du jour', 1),
+    (11, 'ENTREE', 24, 'Stock initial du jour', 1),
+    (12, 'ENTREE', 36, 'Stock initial du jour', 1),
+    (13, 'ENTREE', 20, 'Stock initial du jour', 1),
+    (14, 'ENTREE', 10, 'Stock initial du jour', 1);

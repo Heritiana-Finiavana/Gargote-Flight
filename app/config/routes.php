@@ -7,6 +7,7 @@ use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
 use app\controllers\PlatController;
 use app\controllers\ProfileController;
+use app\controllers\StockController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -92,6 +93,8 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/orders', function () use ($router) {
 		$router->get('', [OrderController::class, 'index']);
+		$router->get('/create', [OrderController::class, 'createForm']);
+		$router->post('/create', [OrderController::class, 'store']);
 		$router->get('/@id:[0-9]+', [OrderController::class, 'show']);
 		$router->post('/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
 		$router->post('/@id:[0-9]+/cancel', [OrderController::class, 'cancel']);
@@ -109,6 +112,12 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetPassword']);
 
 	$router->get('/audit-logs', [AuditLogController::class, 'index']);
+
+	$router->group('/stocks', function () use ($router) {
+		$router->get('', [StockController::class, 'index']);
+		$router->get('/entry', [StockController::class, 'entryForm']);
+		$router->post('/entry', [StockController::class, 'storeEntry']);
+	});
 
 	$router->group('/api', function () use ($router) {
 		$router->get('/users', [ApiExampleController::class, 'getUsers']);
