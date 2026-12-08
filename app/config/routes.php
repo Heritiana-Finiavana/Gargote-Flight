@@ -151,14 +151,12 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('/customers', function () use ($router) {
 		$router->get('', [CustomerController::class, 'index']);
 		$router->get('/@id:[0-9]+', [CustomerController::class, 'show']);
-		$router->group('', function () use ($router) {
-			$router->get('/create', [CustomerController::class, 'createForm']);
-			$router->post('/create', [CustomerController::class, 'store']);
-			$router->get('/@id:[0-9]+/edit', [CustomerController::class, 'editForm']);
-			$router->post('/@id:[0-9]+/edit', [CustomerController::class, 'update']);
-			$router->post('/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
-		}, [function () { return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']); }]);
-	}, [function () { return AuthMiddleware::requireAuth(); }]);
+		$router->get('/create', [CustomerController::class, 'createForm']);
+		$router->post('/create', [CustomerController::class, 'store']);
+		$router->get('/@id:[0-9]+/edit', [CustomerController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/edit', [CustomerController::class, 'update']);
+		$router->post('/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
+	}, [function () { return AuthMiddleware::requireRole(['ADMIN']); }]);
 
 	$router->group('/stocks', function () use ($router) {
 		$router->get('', [StockController::class, 'index']);
