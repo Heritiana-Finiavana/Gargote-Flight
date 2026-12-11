@@ -2,11 +2,19 @@
 $currentUser = $_SESSION['user'] ?? null;
 $userRole = $currentUser['role_code'] ?? ($currentUser['role'] ?? 'USER');
 $dashboard = $dashboard ?? [
-    'orders_today' => 0,
-    'revenue_today' => 0.0,
-    'pending_today' => 0,
-    'date' => date('Y-m-d'),
+    'orders_count' => 0,
+    'revenue' => 0.0,
+    'pending_count' => 0,
 ];
+
+$period = $period ?? [
+    'period' => 'today',
+    'date_from' => date('Y-m-d'),
+    'date_to' => date('Y-m-d'),
+    'label' => 'Aujourd’hui',
+];
+
+$periodChoices = $periodChoices ?? [];
 ?>
 <div class="space-y-8">
     <!-- Bannière de bienvenue / Présentation du contexte Gargote -->
@@ -41,22 +49,77 @@ $dashboard = $dashboard ?? [
         </div>
     </section>
 
+    <!-- Filtre de période -->
+    <section class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <form method="GET" action="/" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label for="period" class="block text-xs font-semibold text-slate-600 mb-1">
+                        Période
+                    </label>
+                    <select id="period" name="period"
+                        class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <?php foreach ($periodChoices as $value => $label): ?>
+                            <option value="<?= htmlspecialchars($value) ?>"
+                                <?= ($period['period'] === $value) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="date_from" class="block text-xs font-semibold text-slate-600 mb-1">
+                        Date début
+                    </label>
+                    <input id="date_from" type="date" name="date_from"
+                        value="<?= htmlspecialchars($period['date_from']) ?>"
+                        class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label for="date_to" class="block text-xs font-semibold text-slate-600 mb-1">
+                        Date fin
+                    </label>
+                    <input id="date_to" type="date" name="date_to"
+                        value="<?= htmlspecialchars($period['date_to']) ?>"
+                        class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit"
+                        class="w-full px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-semibold hover:bg-slate-800 transition">
+                        Appliquer
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
     <!-- KPI Dashboard -->
     <section>
-        <h2 class="text-lg font-bold text-slate-900 mb-4">Indicateurs du jour</h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg font-bold text-slate-900">Indicateurs</h2>
+            <p class="text-xs text-slate-500">
+                <?= htmlspecialchars($period['label']) ?>
+                — du <?= htmlspecialchars($period['date_from']) ?>
+                au <?= htmlspecialchars($period['date_to']) ?>
+            </p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Commandes du jour</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Commandes</p>
                 <p class="mt-2 text-3xl font-extrabold text-slate-900">
-                    <?= (int) $dashboard['orders_today'] ?>
+                    <?= (int) ($dashboard['orders_count'] ?? 0) ?>
                 </p>
-                <p class="mt-1 text-xs text-slate-500">Date: <?= htmlspecialchars((string) $dashboard['date']) ?></p>
+                <p class="mt-1 text-xs text-slate-500">Hors commandes annulées</p>
             </article>
 
             <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Chiffre d’affaires</p>
                 <p class="mt-2 text-3xl font-extrabold text-emerald-700">
-                    <?= number_format((float) $dashboard['revenue_today'], 0, ',', ' ') ?> Ar
+                    <?= number_format((float) ($dashboard['revenue'] ?? 0), 0, ',', ' ') ?> Ar
                 </p>
                 <p class="mt-1 text-xs text-slate-500">Hors commandes annulées</p>
             </article>
@@ -64,9 +127,9 @@ $dashboard = $dashboard ?? [
             <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Commandes en attente</p>
                 <p class="mt-2 text-3xl font-extrabold text-amber-700">
-                    <?= (int) $dashboard['pending_today'] ?>
+                    <?= (int) ($dashboard['pending_count'] ?? 0) ?>
                 </p>
-                <p class="mt-1 text-xs text-slate-500">Statut EN_ATTENTE</p>
+                <p class="mt-1 text-xs text-slate-500">EN_ATTENTE et EN_PREPARATION</p>
             </article>
         </div>
     </section>

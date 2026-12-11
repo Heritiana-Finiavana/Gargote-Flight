@@ -11,75 +11,41 @@ class DashboardModel
 {
     public static function getTodayKpis(): array
     {
-        $today = self::today();
-        $row = self::fetchTodayKpisRow($today);
-
-        return self::mapKpis($row, $today);
+        return self::getKpis(DatePeriod::normalize(DatePeriod::TODAY));
     }
 
-    private static function today(): string
+    public static function getKpis(array $period): array
     {
-        return date('Y-m-d');
-    }
+        $params = [];
+        $filters = [
+            'date_from' => $period['date_from'],
+            'date_to' => $period['date_to'],
+        ];
 
-    private static function fetchTodayKpisRow(string $today): array
-    {
-        $stmt = Flight::db()->prepare(self::todayKpisSql());
-        $stmt->execute([':today' => $today]);
+        $whereSql = Order::buildCommonWhere($filters, $params, true);
 
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-    }
+        $sql = "
+            SELECT
+                COUNT(DISTINCT o.id) AS orders_count,
+                " . Order::totalAmountSql() . " AS revenue,
+                COUNT(DISTINCT CASE
+                    WHEN o.status IN ('EN_ATTENTE', 'EN_PREPARATION')
+                    THEN o.id
+                END) AS pending_count
+            FROM orders o
+            LEFT JOIN orders_lines ol ON ol.order_id = o.id
+            WHERE {$whereSql}
+        ";
 
-    private static function todayKpisSql(): string
-    {
-        return "
-        SELECT
-            (" . self::ordersTodaySubquery() . ") AS orders_today,
-            (" . self::revenueTodaySubquery() . ") AS revenue_today,
-            (" . self::pendingTodaySubquery() . ") AS pending_today
-    ";
-    }
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-    private static function ordersTodaySubquery(): string
-    {
-        return "
-        SELECT COUNT(*)
-        FROM orders o
-        WHERE o.deleted_at IS NULL
-          AND o.date_order = :today
-    ";
-    }
-
-    private static function revenueTodaySubquery(): string
-    {
-        return "
-        SELECT COALESCE(SUM(ol.quantity * ol.unit_price), 0)
-        FROM orders o
-        JOIN orders_lines ol ON ol.order_id = o.id
-        WHERE o.deleted_at IS NULL
-          AND o.date_order = :today
-          AND o.status <> 'ANNULEE'
-    ";
-    }
-
-    private static function pendingTodaySubquery(): string
-    {
-        return "
-        SELECT COUNT(*)
-        FROM orders o
-        WHERE o.deleted_at IS NULL
-          AND o.date_order = :today
-          AND o.status = 'EN_ATTENTE'
-    ";
-    }
-
-    private static function mapKpis(array $row, string $today): array
-    {
         return [
-            'orders_today' => (int) ($row['orders_today'] ?? 0),
-            'revenue_today' => (float) ($row['revenue_today'] ?? 0),
-            'pending_today' => (int) ($row['pending_today'] ?? 0),
-            'date' => $today,
+            'orders_count' => (int) ($row['orders_count'] ?? 0),
+            'revenue' => (float) ($row['revenue'] ?? 0),
+            'pending_count' => (int) ($row['pending_count'] ?? 0),
+            'period' => $period,
         ];
     }
 }

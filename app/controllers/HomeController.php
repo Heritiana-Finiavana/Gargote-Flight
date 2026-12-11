@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\models\Category;
 use app\models\DashboardModel;
+use app\models\DatePeriod;
 use app\models\Plat;
 use Flight;
 
@@ -19,10 +20,13 @@ class HomeController
     public static function index(): void
     {
         if (!empty($_SESSION['user']['id'])) {
-            $dashboard = DashboardModel::getTodayKpis();
+            $period = DatePeriod::fromQuery($_GET);
+            $dashboard = DashboardModel::getKpis($period);
 
             Flight::render('home', [
                 'dashboard' => $dashboard,
+                'period' => $period,
+                'periodChoices' => DatePeriod::choices(),
             ], 'content');
 
             Flight::render('layouts/main', [
