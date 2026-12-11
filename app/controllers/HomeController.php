@@ -12,11 +12,6 @@ use Flight;
 
 class HomeController
 {
-    /**
-     * Page d'accueil :
-     * - Utilisateur connecté : tableau de bord applicatif (home.php)
-     * - Visiteur non connecté : catalogue des plats + boutons Connexion / Inscription (home_visitor.php)
-     */
     public static function index(): void
     {
         if (!empty($_SESSION['user']['id'])) {
@@ -27,11 +22,13 @@ class HomeController
                 'dashboard' => $dashboard,
                 'period' => $period,
                 'periodChoices' => DatePeriod::choices(),
+                'chartEndpoint' => '/api/dashboard/evolution',
             ], 'content');
 
             Flight::render('layouts/main', [
                 'title' => 'Accueil — GargoteApp',
             ]);
+
             return;
         }
 
@@ -40,10 +37,15 @@ class HomeController
             'category_id' => $_GET['category_id'] ?? '',
             'available' => $_GET['available'] ?? '',
             'sort' => trim((string) ($_GET['sort'] ?? 'category')),
-            'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'ASC'))) === 'DESC' ? 'DESC' : 'ASC',
+            'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'ASC'))) === 'DESC'
+                ? 'DESC'
+                : 'ASC',
         ];
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
+
         $perPage = (int) ($_GET['per_page'] ?? 10);
+
         if (!in_array($perPage, [5, 10, 20, 50], true)) {
             $perPage = 10;
         }
@@ -57,6 +59,7 @@ class HomeController
             'categories' => $categories,
             'filters' => $filters,
         ], 'content');
+
         Flight::render('layouts/main', [
             'title' => 'Carte des plats — GargoteApp',
         ]);
