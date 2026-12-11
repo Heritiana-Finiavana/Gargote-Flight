@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Category;
+use app\models\DashboardModel;
 use app\models\Plat;
 use Flight;
 
@@ -18,7 +19,12 @@ class HomeController
     public static function index(): void
     {
         if (!empty($_SESSION['user']['id'])) {
-            Flight::render('home', [], 'content');
+            $dashboard = DashboardModel::getTodayKpis();
+
+            Flight::render('home', [
+                'dashboard' => $dashboard,
+            ], 'content');
+
             Flight::render('layouts/main', [
                 'title' => 'Accueil — GargoteApp',
             ]);
