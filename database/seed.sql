@@ -142,3 +142,20 @@ INSERT INTO stock_movements (plat_id, type, quantity, reason, user_id) VALUES
     (12, 'ENTREE', 36, 'Stock initial du jour', 1),
     (13, 'ENTREE', 20, 'Stock initial du jour', 1),
     (14, 'ENTREE', 10, 'Stock initial du jour', 1);
+
+-- ============================================================================
+-- 9. HISTORIQUE DES STATUTS DE COMMANDES
+-- ============================================================================
+INSERT INTO order_status_history (order_id, old_status, new_status, user_id, created_at) VALUES
+    (1, NULL, 'EN_ATTENTE', 3, '2026-12-05 11:30:00'),
+    (1, 'EN_ATTENTE', 'EN_PREPARATION', 2, '2026-12-05 11:35:00'),
+    (1, 'EN_PREPARATION', 'SERVIE', 3, '2026-12-05 11:50:00'),
+    (1, 'SERVIE', 'PAYEE', 2, '2026-12-05 12:20:00'),
+    (2, NULL, 'EN_ATTENTE', 4, '2026-12-06 12:00:00'),
+    (2, 'EN_ATTENTE', 'EN_PREPARATION', 2, '2026-12-06 12:05:00'),
+    (2, 'EN_PREPARATION', 'SERVIE', 4, '2026-12-06 12:20:00'),
+    (3, NULL, 'EN_ATTENTE', 3, '2026-12-07 12:15:00'),
+    (3, 'EN_ATTENTE', 'EN_PREPARATION', 2, '2026-12-07 12:18:00'),
+    (4, NULL, 'EN_ATTENTE', 4, '2026-12-07 13:00:00'),
+    (5, NULL, 'EN_ATTENTE', 3, '2026-12-07 13:10:00'),
+    (5, 'EN_ATTENTE', 'ANNULEE', 2, '2026-12-07 13:15:00');

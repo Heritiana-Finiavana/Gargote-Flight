@@ -230,15 +230,20 @@ class OrderController
             return;
         }
 
+        $history = Order::findStatusHistory($id);
+        $allowedNext = Order::allowedNextStatuses((string) $order['status']);
+
         Flight::render('orders/show', [
             'order' => $order,
             'statuses' => Order::STATUSES,
+            'history' => $history,
+            'allowedNext' => $allowedNext,
         ], 'content');
         Flight::render('layouts/main', ['title' => 'Commande #' . $id . ' — GargoteApp']);
     }
 
     /**
-     * Changement de statut d'une commande.
+     * Changement de statut d'une commande avec contrôle strict des transitions.
      */
     public static function updateStatus(int|string $id): void
     {
@@ -264,8 +269,23 @@ class OrderController
             return;
         }
 
-        Order::updateStatus($id, $newStatus);
-        AuditLogger::log('UPDATE_STATUS', 'order', $id, "Changement de statut vers {$newStatus}");
+        $oldStatus = (string) $order['status'];
+        if (!Order::canTransition($oldStatus, $newStatus)) {
+            $oldLabel = Order::STATUSES[$oldStatus] ?? $oldStatus;
+            $newLabel = Order::STATUSES[$newStatus] ?? $newStatus;
+            $_SESSION['flash_error'] = "Transition interdite : impossible de passer de « {$oldLabel} » à « {$newLabel} ».";
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
+        $userId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+        Order::updateStatus($id, $newStatus, $userId);
+
+        if ($newStatus === 'ANNULEE') {
+            Stock::restoreForOrder($id, $userId);
+        }
+
+        AuditLogger::log('UPDATE_STATUS', 'order', $id, "Changement de statut : {$oldStatus} -> {$newStatus}");
         $_SESSION['flash_success'] = 'Statut de la commande #' . $id . ' mis à jour (' . Order::STATUSES[$newStatus] . ').';
         Flight::redirect('/orders/' . $id);
     }
@@ -286,16 +306,17 @@ class OrderController
             return;
         }
 
-        if ($order['status'] === 'ANNULEE') {
-            $_SESSION['flash_error'] = 'Cette commande est déjà annulée.';
+        $oldStatus = (string) $order['status'];
+        if (!Order::canTransition($oldStatus, 'ANNULEE')) {
+            $_SESSION['flash_error'] = 'Cette commande ne peut plus être annulée dans son statut actuel.';
             Flight::redirect('/orders/' . $id);
             return;
         }
 
         $userId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
-        Order::updateStatus($id, 'ANNULEE');
+        Order::updateStatus($id, 'ANNULEE', $userId);
         Stock::restoreForOrder($id, $userId);
-        AuditLogger::log('CANCEL', 'order', $id, "Annulation de la commande #{$id} et réintégration du stock");
+        AuditLogger::log('CANCEL', 'order', $id, "Annulation de la commande #{$id} ({$oldStatus} -> ANNULEE) et réintégration du stock");
         $_SESSION['flash_success'] = 'La commande #' . $id . ' a été annulée et les quantités ont été réintégrées au stock.';
         Flight::redirect('/orders/' . $id);
     }

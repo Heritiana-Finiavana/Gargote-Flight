@@ -19,6 +19,67 @@ class Order
         'ANNULEE' => 'Annulée',
     ];
 
+    public const ALLOWED_TRANSITIONS = [
+        'EN_ATTENTE' => ['EN_PREPARATION', 'ANNULEE'],
+        'EN_PREPARATION' => ['SERVIE', 'ANNULEE'],
+        'SERVIE' => ['PAYEE', 'ANNULEE'],
+        'PAYEE' => [],
+        'ANNULEE' => [],
+    ];
+
+    /**
+     * Retourne la liste des prochains statuts autorisés depuis un statut donné.
+     */
+    public static function allowedNextStatuses(string $currentStatus): array
+    {
+        return self::ALLOWED_TRANSITIONS[$currentStatus] ?? [];
+    }
+
+    /**
+     * Vérifie si la transition entre deux statuts est autorisée côté serveur.
+     */
+    public static function canTransition(string $from, string $to): bool
+    {
+        if (!array_key_exists($to, self::STATUSES)) {
+            return false;
+        }
+        return in_array($to, self::allowedNextStatuses($from), true);
+    }
+
+    /**
+     * Enregistre un changement de statut dans l'historique.
+     */
+    public static function recordStatusHistory(int $orderId, ?string $oldStatus, string $newStatus, ?int $userId = null): void
+    {
+        $stmt = Flight::db()->prepare(
+            'INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+             VALUES (:order_id, :old_status, :new_status, :user_id)'
+        );
+        $stmt->execute([
+            ':order_id' => $orderId,
+            ':old_status' => $oldStatus,
+            ':new_status' => $newStatus,
+            ':user_id' => $userId,
+        ]);
+    }
+
+    /**
+     * Retourne l'historique chronologique des statuts d'une commande.
+     */
+    public static function findStatusHistory(int $orderId): array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT h.id, h.order_id, h.old_status, h.new_status, h.user_id, h.created_at,
+                    u.name AS user_name
+             FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = :order_id
+             ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $stmt->execute([':order_id' => $orderId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /**
      * Construit les conditions SQL communes aux commandes et au dashboard.
      */
@@ -216,6 +277,8 @@ class Order
                 ]);
             }
 
+            self::recordStatusHistory($orderId, null, 'EN_ATTENTE', $userId);
+
             $db->commit();
             return $orderId;
         } catch (\Throwable $e) {
@@ -227,16 +290,45 @@ class Order
     }
 
     /**
-     * Met à jour le statut d'une commande.
+     * Met à jour le statut d'une commande après contrôle de transition et enregistre l'historique.
      */
-    public static function updateStatus(int $id, string $status): bool
+    public static function updateStatus(int $id, string $newStatus, ?int $userId = null): bool
     {
-        if (!array_key_exists($status, self::STATUSES)) {
+        if (!array_key_exists($newStatus, self::STATUSES)) {
             return false;
         }
-        $stmt = Flight::db()->prepare(
-            'UPDATE orders SET status = :status WHERE id = :id AND deleted_at IS NULL'
-        );
-        return $stmt->execute([':status' => $status, ':id' => $id]);
+
+        $db = Flight::db();
+        $curStmt = $db->prepare('SELECT status FROM orders WHERE id = :id AND deleted_at IS NULL');
+        $curStmt->execute([':id' => $id]);
+        $oldStatus = $curStmt->fetchColumn();
+
+        if ($oldStatus === false || !self::canTransition((string) $oldStatus, $newStatus)) {
+            return false;
+        }
+
+        $startedTx = !$db->inTransaction();
+        if ($startedTx) {
+            $db->beginTransaction();
+        }
+
+        try {
+            $stmt = $db->prepare(
+                'UPDATE orders SET status = :status WHERE id = :id AND deleted_at IS NULL'
+            );
+            $stmt->execute([':status' => $newStatus, ':id' => $id]);
+
+            self::recordStatusHistory($id, (string) $oldStatus, $newStatus, $userId);
+
+            if ($startedTx) {
+                $db->commit();
+            }
+            return true;
+        } catch (\Throwable $e) {
+            if ($startedTx && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
     }
 }
