@@ -7,8 +7,10 @@ namespace app\controllers;
 use app\models\User;
 use app\models\EmailVerification;
 use app\models\UserModel;
+use app\models\UserPreference;
 use app\utils\AuditLogger;
 use app\utils\Csrf;
+use app\utils\I18n;
 use app\utils\Validator;
 use Flight;
 
@@ -103,9 +105,15 @@ class AuthController
             'role_label' => $user['role_label'],
         ];
 
+        $prefs = UserPreference::forUser((int) $user['id']);
+        $_SESSION['user_settings'] = $prefs;
+        I18n::setLocale($prefs['language']);
+
         AuditLogger::log('LOGIN', 'user', (int) $user['id'], 'Connexion réussie', (int) $user['id']);
-        $_SESSION['flash_success'] = 'Bienvenue, ' . $user['name'] . '.';
-        Flight::redirect('/');
+        $_SESSION['flash_success'] = $prefs['language'] === 'en'
+            ? 'Welcome, ' . $user['name'] . '.'
+            : 'Bienvenue, ' . $user['name'] . '.';
+        Flight::redirect(I18n::url('/'));
     }
 
     public function logout(): void
@@ -114,7 +122,7 @@ class AuthController
         if ($userId) {
             AuditLogger::log('LOGOUT', 'user', $userId, 'Déconnexion', $userId);
         }
-        unset($_SESSION['user']);
+        unset($_SESSION['user'], $_SESSION['user_settings']);
         session_regenerate_id(true);
 
         $_SESSION['flash_success'] = 'Vous avez été déconnecté avec succès.';

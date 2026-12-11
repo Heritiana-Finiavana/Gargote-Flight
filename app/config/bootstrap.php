@@ -52,6 +52,11 @@ $router = $app->router();
  */
 require('routes.php');
 
+// Détection de la langue (/fr ou /en) avant le routage FlightPHP
+if (php_sapi_name() !== 'cli') {
+	\app\utils\I18n::detectFromRequest($app);
+}
+
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 $app->start();

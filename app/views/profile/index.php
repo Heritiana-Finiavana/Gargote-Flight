@@ -7,7 +7,7 @@
     ?>
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Mon profil</h1>
+            <h1 class="text-2xl font-bold text-slate-900"><?= htmlspecialchars(\app\utils\I18n::t('title.profile')) ?></h1>
             <p class="text-sm text-slate-500 mt-1">Consultez et modifiez vos informations personnelles et votre mot de passe.</p>
         </div>
         <a href="/settings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
