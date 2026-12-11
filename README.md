@@ -11,18 +11,22 @@ Application web de gestion quotidienne d'une gargote / restaurant construite ave
 ## Installation et lancement
 
 1. **Installer les dépendances PHP :**
+
    ```bash
    composer install
    ```
 
 2. **Configurer l'environnement :**
    Si `app/config/config.php` n'existe pas encore :
+
    ```bash
    cp app/config/config_sample.php app/config/config.php
    ```
+
    Vérifiez que `database.file_path` pointe vers `gargote.sqlite` à la racine du projet.
 
 3. **Créer et peupler la base de données SQLite :**
+
    ```bash
    rm -f gargote.sqlite
    sqlite3 gargote.sqlite < database/schema.sql
@@ -67,8 +71,10 @@ public/
 
 ## Comptes de démonstration (`seed.sql`)
 
-| Rôle | Email | Mot de passe (démo) |
-| :--- | :--- | :--- |
-| Administrateur (`ADMIN`) | `admin@gargote.local` | `admin123` |
-| Gestionnaire (`MANAGER`) | `manager@gargote.local` | `gestionnaire123` |
-| Utilisateur (`USER`) | `soa.serveur@gargote.local` | `utilisateur123` |
+| Rôle                     | Email                       | Mot de passe (démo) |
+| :----------------------- | :-------------------------- | :------------------ |
+| Administrateur (`ADMIN`) | `admin@gargote.local`       | `admin123`          |
+| Gestionnaire (`MANAGER`) | `manager@gargote.local`     | `gestionnaire123`   |
+| Utilisateur (`USER`)     | `soa.serveur@gargote.local` | `utilisateur123`    |
+
+git commit -m "feat(ui): ajouter navigation sidebar responsive filtree par role"
