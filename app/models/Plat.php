@@ -191,4 +191,57 @@ class Plat
         );
         return $stmt->execute([':id' => $id]);
     }
+
+    public static function countTrashed(): int
+    {
+        return (int) Flight::db()->query('SELECT COUNT(*) FROM plats WHERE deleted_at IS NOT NULL')->fetchColumn();
+    }
+
+    public static function paginateTrashed(int $page = 1, int $perPage = 10): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+        $total = self::countTrashed();
+
+        $stmt = Flight::db()->prepare(
+            'SELECT p.id, p.name, p.price, p.deleted_at, c.name AS category_name
+             FROM plats p
+             LEFT JOIN categories c ON c.id = p.category_id
+             WHERE p.deleted_at IS NOT NULL
+             ORDER BY p.deleted_at DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => max(1, (int) ceil($total / $perPage)),
+        ];
+    }
+
+    public static function findTrashed(int $id): ?array
+    {
+        $stmt = Flight::db()->prepare('SELECT id, name, deleted_at FROM plats WHERE id = :id AND deleted_at IS NOT NULL');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    public static function restore(int $id): bool
+    {
+        $stmt = Flight::db()->prepare('UPDATE plats SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL');
+        return $stmt->execute([':id' => $id]);
+    }
+
+    public static function forceDelete(int $id): bool
+    {
+        $stmt = Flight::db()->prepare('DELETE FROM plats WHERE id = :id AND deleted_at IS NOT NULL');
+        return $stmt->execute([':id' => $id]);
+    }
 }
