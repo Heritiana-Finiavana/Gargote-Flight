@@ -23,6 +23,15 @@
             <?php if (isset($errors['email'])): ?>
                 <p class="mt-1.5 text-xs font-medium text-rose-600"><?= htmlspecialchars($errors['email']) ?></p>
             <?php endif; ?>
+
+            <?php if (!empty($verificationLink)): ?>
+                <a
+                    href="<?= htmlspecialchars($verificationLink, ENT_QUOTES, 'UTF-8') ?>"
+                    class="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+                >
+                    Vérifier mon adresse email
+                </a>
+            <?php endif; ?>
         </div>
 
         <div>

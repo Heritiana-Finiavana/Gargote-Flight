@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\User;
+use app\models\EmailVerification;
 use app\models\UserModel;
 use app\utils\AuditLogger;
 use app\utils\Csrf;
@@ -67,6 +68,29 @@ class AuthController
                 'errors' => ['password' => 'Adresse email ou mot de passe incorrect.'],
             ], 'content');
             Flight::render('layouts/main', ['title' => 'Connexion — GargoteApp']);
+            return;
+        }
+
+        if (empty($user['email_verified_at'])) {
+            $verification = EmailVerification::findValidTokenForUser(
+                (int) $user['id']
+            );
+
+            $token = $verification['token']
+                ?? EmailVerification::createToken((int) $user['id']);
+
+            Flight::render('auth/login', [
+                'email' => $email,
+                'errors' => [
+                    'email' => 'Vérifiez votre adresse email avant de vous connecter.',
+                ],
+                'verificationLink' => '/verify-email/' . $token,
+            ], 'content');
+
+            Flight::render('layouts/main', [
+                'title' => 'Connexion — GargoteApp',
+            ]);
+
             return;
         }
 

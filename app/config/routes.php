@@ -15,6 +15,7 @@ use app\controllers\ProfileController;
 use app\controllers\StockController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\controllers\DashboardController;
+use app\controllers\EmailVerificationController;
 use flight\Engine;
 use flight\net\Router;
 
@@ -29,6 +30,8 @@ $router->group('', function (Router $router) {
 	$router->get('/logout', [AuthController::class, 'logout']);
 	$router->get('/register', [UserController::class, 'showRegisterForm']);
 	$router->post('/register', [UserController::class, 'register']);
+	$router->get('/verify-email/@token:[a-f0-9]+',[EmailVerificationController::class, 'verify']
+	);
 
 	$router->group('/auth', function (Router $router) {
 		$router->get('/login', [AuthController::class, 'showLoginForm']);
