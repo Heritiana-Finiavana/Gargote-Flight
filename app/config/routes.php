@@ -3,6 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\UserController;
 use app\middlewares\AuthMiddleware;
+use app\controllers\AdminUserController;
 use app\controllers\ApiExampleController;
 use app\controllers\AuditLogController;
 use app\controllers\CategoryController;
@@ -173,6 +174,21 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/admin/journal', function () use ($router) {
 		$router->get('', [AuditLogController::class, 'index']);
+	}, [function () {
+		return AuthMiddleware::requireRole(['ADMIN']);
+	}]);
+
+	$router->group('/admin/users', function () use ($router) {
+		$router->get('', [AdminUserController::class, 'index']);
+		$router->get('/trash', [AdminUserController::class, 'trash']);
+		$router->get('/create', [AdminUserController::class, 'createForm']);
+		$router->post('/create', [AdminUserController::class, 'store']);
+		$router->get('/@id:[0-9]+/edit', [AdminUserController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/edit', [AdminUserController::class, 'update']);
+		$router->post('/@id:[0-9]+/role', [AdminUserController::class, 'changeRole']);
+		$router->post('/@id:[0-9]+/delete', [AdminUserController::class, 'delete']);
+		$router->post('/@id:[0-9]+/restore', [AdminUserController::class, 'restore']);
+		$router->post('/@id:[0-9]+/force-delete', [AdminUserController::class, 'forceDelete']);
 	}, [function () {
 		return AuthMiddleware::requireRole(['ADMIN']);
 	}]);
