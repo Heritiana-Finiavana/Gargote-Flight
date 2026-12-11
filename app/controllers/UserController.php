@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\EmailVerification;
 use app\models\UserModel;
 use app\utils\AuditLogger;
 use app\utils\Csrf;
@@ -22,10 +23,16 @@ class UserController
     public function showRegisterForm(): void
     {
         Flight::render('users/add-form', [
-            'form' => ['name' => '', 'email' => ''],
+            'form' => [
+                'name' => '',
+                'email' => '',
+            ],
             'errors' => [],
         ], 'content');
-        Flight::render('layouts/main', ['title' => 'Inscription — GargoteApp']);
+
+        Flight::render('layouts/main', [
+            'title' => 'Inscription — GargoteApp',
+        ]);
     }
 
     public function register(): void
@@ -49,27 +56,87 @@ class UserController
             ->required('password_confirm', $passwordConfirm, 'Confirmation');
 
         if (!$validator->fails() && $password !== $passwordConfirm) {
-            $validator->addError('password_confirm', 'Les deux mots de passe ne correspondent pas.');
+            $validator->addError(
+                'password_confirm',
+                'Les deux mots de passe ne correspondent pas.'
+            );
         }
 
         if (!$validator->fails() && $this->userModel->findUserByEmail($email)) {
-            $validator->addError('email', 'Cette adresse email est déjà utilisée.');
+            $validator->addError(
+                'email',
+                'Cette adresse email est déjà utilisée.'
+            );
         }
 
         if ($validator->fails()) {
             Flight::render('users/add-form', [
-                'form' => ['name' => $name, 'email' => $email],
+                'form' => [
+                    'name' => $name,
+                    'email' => $email,
+                ],
                 'errors' => $validator->errors(),
             ], 'content');
-            Flight::render('layouts/main', ['title' => 'Inscription — GargoteApp']);
+
+            Flight::render('layouts/main', [
+                'title' => 'Inscription — GargoteApp',
+            ]);
+
             return;
         }
 
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-        $userId = $this->userModel->createUser($name, $email, $passwordHash);
+        $db = Flight::db();
+        $db->beginTransaction();
 
-        AuditLogger::log('REGISTER', 'user', $userId, "Inscription de {$email}", $userId);
-        $_SESSION['flash_success'] = 'Inscription réussie. Vous pouvez maintenant vous connecter.';
-        Flight::redirect('/login');
+        try {
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            $userId = $this->userModel->createUser(
+                $name,
+                $email,
+                $passwordHash
+            );
+
+            $token = EmailVerification::createToken($userId);
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            Flight::render('users/add-form', [
+                'form' => [
+                    'name' => $name,
+                    'email' => $email,
+                ],
+                'errors' => [
+                    'email' => 'Une erreur est survenue pendant la création du compte.',
+                ],
+            ], 'content');
+
+            Flight::render('layouts/main', [
+                'title' => 'Inscription — GargoteApp',
+            ]);
+
+            return;
+        }
+
+        AuditLogger::log(
+            'REGISTER',
+            'user',
+            $userId,
+            "Inscription de {$email}",
+            $userId
+        );
+
+        Flight::render('auth/verify_email', [
+            'status' => 'pending',
+            'message' => 'Compte créé. Utilisez le lien ci-dessous pour la vérification de votre adresse email.',
+            'verificationLink' => '/verify-email/' . $token,
+        ], 'content');
+
+        Flight::render('layouts/main', [
+            'title' => 'Vérification de l’email — GargoteApp',
+        ]);
     }
 }
