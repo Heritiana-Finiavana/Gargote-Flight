@@ -15,6 +15,12 @@ $period = $period ?? [
     'label' => 'Aujourd’hui',
 ];
 
+$alerts = $alerts ?? [
+    'low_stock_count' => 0,
+    'out_of_stock_count' => 0,
+    'overdue_orders_count' => 0,
+];
+
 $periodChoices = $periodChoices ?? [];
 $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
 ?>
@@ -167,6 +173,78 @@ $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
             </article>
         </div>
     </section>
+    <!-- Alertes du tableau de bord -->
+    <?php
+    $canViewStockAlerts = in_array($userRole, ['MANAGER', 'ADMIN'], true);
+    $alertCount = (int) ($alerts['overdue_orders_count'] ?? 0);
+
+    if ($canViewStockAlerts) {
+        $alertCount += (int) ($alerts['low_stock_count'] ?? 0);
+        $alertCount += (int) ($alerts['out_of_stock_count'] ?? 0);
+    }
+    ?>
+
+    <section class="space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Alertes</h2>
+
+        <?php if ($alertCount === 0): ?>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+            Aucune alerte pour le moment.
+        </div>
+        <?php else: ?>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <?php if (in_array($userRole, ['MANAGER', 'ADMIN'], true)): ?>
+            <?php if ((int) ($alerts['low_stock_count'] ?? 0) > 0): ?>
+            <article class="flex items-start gap-4 rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+                <div class="flex-1">
+                    <h3 class="font-semibold text-slate-900">Stock bas</h3>
+                    <p class="mt-1 text-sm text-slate-600">
+                        <?= (int) $alerts['low_stock_count'] ?> plat(s) sous le seuil.
+                    </p>
+                    <a href="/stocks?state=low"
+                        class="mt-3 inline-flex text-sm font-semibold text-emerald-700 underline">
+                        Voir les stocks bas
+                    </a>
+                </div>
+            </article>
+            <?php endif; ?>
+
+            <?php if ((int) ($alerts['out_of_stock_count'] ?? 0) > 0): ?>
+            <article class="flex items-start gap-4 rounded-xl border border-rose-200 bg-white p-5 shadow-sm">
+
+                <div class="flex-1">
+                    <h3 class="font-semibold text-slate-900">Rupture de stock</h3>
+                    <p class="mt-1 text-sm text-slate-600">
+                        <?= (int) $alerts['out_of_stock_count'] ?> plat(s) sans stock.
+                    </p>
+                    <a href="/stocks?state=rupture"
+                        class="mt-3 inline-flex text-sm font-semibold text-emerald-700 underline">
+                        Voir les ruptures
+                    </a>
+                </div>
+            </article>
+            <?php endif; ?>
+            <?php endif; ?>
+
+            <?php if ((int) ($alerts['overdue_orders_count'] ?? 0) > 0): ?>
+            <article class="flex items-start gap-4 rounded-xl border border-rose-200 bg-white p-5 shadow-sm">
+
+                <div class="flex-1">
+                    <h3 class="font-semibold text-slate-900">Commandes en retard</h3>
+                    <p class="mt-1 text-sm text-slate-600">
+                        <?= (int) $alerts['overdue_orders_count'] ?> commande(s) en attente depuis un jour précédent.
+                    </p>
+                    <a href="/orders?overdue=1"
+                        class="mt-3 inline-flex text-sm font-semibold text-emerald-700 underline">
+                        Voir les commandes en retard
+                    </a>
+                </div>
+            </article>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+    </section>
 
     <!-- Graphique d'évolution -->
     <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
@@ -259,7 +337,7 @@ $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
                 </span>
             </a>
 
-            <?php if (in_array($userRole, ['MANAGER', 'ADMIN'], true)): ?>
+            <?php if ($canViewStockAlerts): ?>
             <!-- Stocks -->
             <a href="/stocks"
                 class="group bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition">

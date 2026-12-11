@@ -160,10 +160,33 @@ class Order
 
         $params = [];
 
-        $where = [self::buildCommonWhere($filters, $params, true)];
+        if (!empty($filters['overdue'])) {
+            
+            $where = [
+                self::buildOverdueWhere(date('Y-m-d'), $params),
+            ];
+
+            if (
+                !empty($filters['status'])
+                && array_key_exists($filters['status'], self::STATUSES)
+            ) {
+                $where[] = 'o.status = :status';
+                $params[':status'] = $filters['status'];
+            }
+        } else {
+            $where = [
+                self::buildCommonWhere($filters, $params, true),
+            ];
+        }
 
         if (!empty($filters['q'])) {
-            $where[] = '(o.table_number LIKE :q OR c.name LIKE :q OR CAST(o.id AS TEXT) LIKE :q)';
+            $where[] = '
+        (
+            o.table_number LIKE :q
+            OR c.name LIKE :q
+            OR CAST(o.id AS TEXT) LIKE :q
+        )
+    ';
             $params[':q'] = '%' . trim((string) $filters['q']) . '%';
         }
 

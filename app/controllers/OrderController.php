@@ -19,25 +19,47 @@ class OrderController
     /**
      * Liste paginée des commandes avec recherche, filtres et tri.
      */
+    /**
+     * Liste paginée des commandes avec recherche, filtres et tri.
+     */
     public static function index(): void
     {
+        $isOverdue = ($_GET['overdue'] ?? '') === '1';
+
         $filters = [
             'q' => trim((string) ($_GET['q'] ?? '')),
             'status' => trim((string) ($_GET['status'] ?? '')),
             'period' => trim((string) ($_GET['period'] ?? DatePeriod::TODAY)),
             'date_from' => trim((string) ($_GET['date_from'] ?? '')),
             'date_to' => trim((string) ($_GET['date_to'] ?? '')),
+            'overdue' => $isOverdue,
             'sort' => trim((string) ($_GET['sort'] ?? 'date_order')),
-            'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'DESC'))) === 'ASC' ? 'ASC' : 'DESC',
+            'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'DESC'))) === 'ASC'
+                ? 'ASC'
+                : 'DESC',
         ];
 
-        $period = DatePeriod::fromQuery($filters);
-        $filters['period'] = $period['period'];
-        $filters['date_from'] = $period['date_from'];
-        $filters['date_to'] = $period['date_to'];
+        if ($isOverdue) {
+            // La période ordinaire ne doit pas limiter la liste des retards.
+            $filters['date_from'] = '';
+            $filters['date_to'] = '';
+
+            $period = [
+                'period' => DatePeriod::TODAY,
+                'date_from' => '',
+                'date_to' => '',
+                'label' => 'Commandes en retard',
+            ];
+        } else {
+            $period = DatePeriod::fromQuery($filters);
+            $filters['period'] = $period['period'];
+            $filters['date_from'] = $period['date_from'];
+            $filters['date_to'] = $period['date_to'];
+        }
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = (int) ($_GET['per_page'] ?? 10);
+
         if (!in_array($perPage, [5, 10, 20, 50], true)) {
             $perPage = 10;
         }
@@ -52,7 +74,12 @@ class OrderController
             'periodChoices' => DatePeriod::choices(),
             'statuses' => Order::STATUSES,
         ], 'content');
-        Flight::render('layouts/main', ['title' => 'Commandes — GargoteApp']);
+
+        Flight::render('layouts/main', [
+            'title' => $isOverdue
+                ? 'Commandes en retard — GargoteApp'
+                : 'Commandes — GargoteApp',
+        ]);
     }
 
     /**

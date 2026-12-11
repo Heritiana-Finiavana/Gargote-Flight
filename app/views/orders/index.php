@@ -41,9 +41,21 @@ unset($queryBase['page']);
         </div>
     </div>
 
+    <?php if (!empty($filters['overdue'])): ?>
+        <div class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+            Liste filtrée : commandes en attente ou en préparation datées d’avant aujourd’hui.
+            <a href="/orders?period=today" class="ml-2 font-semibold underline">
+                Quitter ce filtre
+            </a>
+        </div>
+    <?php endif; ?>
+
     <!-- Recherche, Filtres & Tri -->
     <form method="GET" action="/orders" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
+        <?php if (!empty($filters['overdue'])): ?>
+            <input type="hidden" name="overdue" value="1">
+        <?php endif; ?>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Table, client ou #ID..."
                 class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -55,21 +67,27 @@ unset($queryBase['page']);
                 <?php endforeach; ?>
             </select>
 
-            <select name="period"
-                class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <?php foreach ($periodChoices as $value => $label): ?>
-                    <option value="<?= htmlspecialchars($value) ?>"
-                        <?= ($period['period'] === $value) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($label) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <?php if (empty($filters['overdue'])): ?>
+                <select name="period"
+                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <?php foreach ($periodChoices as $value => $label): ?>
+                        <option value="<?= htmlspecialchars($value) ?>"
+                            <?= ($period['period'] === $value) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
 
-            <input type="date" name="date_from" value="<?= htmlspecialchars($period['date_from']) ?>" title="Date de début"
-                class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="date" name="date_from" value="<?= htmlspecialchars($period['date_from']) ?>" title="Date de début"
+                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
-            <input type="date" name="date_to" value="<?= htmlspecialchars($period['date_to']) ?>" title="Date de fin"
-                class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="date" name="date_to" value="<?= htmlspecialchars($period['date_to']) ?>" title="Date de fin"
+                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <?php else: ?>
+                <p class="col-span-1 sm:col-span-2 lg:col-span-3 self-center text-sm text-slate-600">
+                    Le filtre de période est désactivé pour cette liste.
+                </p>
+            <?php endif; ?>
 
             <div class="flex gap-2">
                 <select name="sort" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
