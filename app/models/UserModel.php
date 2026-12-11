@@ -62,7 +62,7 @@ class UserModel
         }
 
         $query = 'INSERT INTO users (name, email, password, role_id, email_verified_at) 
-            VALUES (:name, :email, :password, :role_id, :email_verified_at)';
+            VALUES (:name, :email, :password, :role_id, NULL)';
 
         $stmt = $this->db()->prepare($query);
         $stmt->execute([
@@ -70,7 +70,6 @@ class UserModel
             'email' => $email,
             'password' => $passwordHash,
             'role_id' => $roleId,
-            'email_verified_at' => date('Y-m-d H:i:s'),
         ]);
 
         return (int) $this->db()->lastInsertId();

@@ -12,7 +12,7 @@ class User
     public static function find(int $id): ?array
     {
         $stmt = Flight::db()->prepare(
-            'SELECT u.id, u.role_id, u.name, u.email, u.password, u.created_at, u.updated_at,
+            'SELECT u.id, u.role_id, u.name, u.email, u.password, u.created_at, u.updated_at, u.email_verified_at,
                     r.code AS role_code, r.label AS role_label
              FROM users u
              JOIN roles r ON r.id = u.role_id
@@ -86,6 +86,19 @@ class User
         return hash_equals($storedPassword, $plainPassword);
     }
 
+    public static function markEmailAsVerified(int $id): bool
+    {
+        $stmt = Flight::db()->prepare(
+            'UPDATE users
+         SET email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = :id
+           AND deleted_at IS NULL'
+        );
+
+        return $stmt->execute([':id' => $id]);
+    }
+}
     public static function paginate(array $filters = [], int $page = 1, int $perPage = 10): array
     {
         $page = max(1, $page);
