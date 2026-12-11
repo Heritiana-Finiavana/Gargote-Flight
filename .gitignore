@@ -4,3 +4,4 @@ composer.lock
 .vagrant/
 .runway-creds.json
 .fuse_hidden*
+gargote.sqlite
