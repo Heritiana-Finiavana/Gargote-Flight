@@ -175,9 +175,10 @@ WHERE p.deleted_at IS NULL
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| -------- | ---------------- | --------------------------- | -------------------------- | --------------------------------------- |
-| …     | …             | …                        | …                       | …                                    |
+| Étape                                   | Outil utilisé  | Demande faite (résumée)                                                                                           | Vérification effectuée                                                                                                                                      | Modifications apportées au résultat                                                                                                                              |
+| ------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Étape 2 (Règles et calcul des alertes) | ChatGPT (Codex) | Analyser les modèles du dashboard, des stocks et des commandes pour définir les alertes de stock bas et de retard | Vérification du seuil min_threshold dans le schéma, des états de stock et des statuts/dates de commande dans les modèles ; scénarios manuels préparés | Seuil par produit avec défaut à 5, rupture séparée, commandes en attente/préparation datées d'avant aujourd'hui ; calculs SQL préparés dans DashboardModel |
+| Étape 2 (Affichage des alertes)         | ChatGPT (Codex) | Ajouter les alertes dans les vues et relier chacune à la liste filtrée correspondante                             | Relecture des vues et des URL de filtre ; tests de clic à effectuer après le branchement des contrôleurs                                                   | Cartes d'alerte textuelles avec icônes SVG dans home.php, liens vers stocks bas/ruptures et commandes en retard ; état sans alerte                               |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
