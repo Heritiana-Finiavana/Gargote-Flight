@@ -9,6 +9,8 @@ use PDO;
 
 class Order
 {
+    public const CANCELLED_STATUS = 'ANNULEE';
+
     public const STATUSES = [
         'EN_ATTENTE' => 'En attente',
         'EN_PREPARATION' => 'En préparation',
@@ -18,21 +20,16 @@ class Order
     ];
 
     /**
-     * Liste paginée des commandes avec recherche, filtres et tri sécurisé.
+     * Construit les conditions SQL communes aux commandes et au dashboard.
      */
-    public static function paginate(array $filters = [], int $page = 1, int $perPage = 10): array
-    {
-        $page = max(1, $page);
-        $perPage = max(1, min(50, $perPage));
-        $offset = ($page - 1) * $perPage;
-
-        $where = ['o.deleted_at IS NULL'];
-        $params = [];
-
-        if (!empty($filters['q'])) {
-            $where[] = '(o.table_number LIKE :q OR c.name LIKE :q OR CAST(o.id AS TEXT) LIKE :q)';
-            $params[':q'] = '%' . trim((string) $filters['q']) . '%';
-        }
+    public static function buildCommonWhere(
+        array $filters,
+        array &$params,
+        bool $excludeCancelled = true
+    ): string {
+        $where = [
+            'o.deleted_at IS NULL',
+        ];
 
         if (!empty($filters['status']) && array_key_exists($filters['status'], self::STATUSES)) {
             $where[] = 'o.status = :status';
@@ -47,6 +44,40 @@ class Order
         if (!empty($filters['date_to'])) {
             $where[] = 'o.date_order <= :date_to';
             $params[':date_to'] = $filters['date_to'];
+        }
+
+        if (
+            $excludeCancelled
+            && (($filters['status'] ?? '') !== self::CANCELLED_STATUS)
+        ) {
+            $where[] = 'o.status <> :excluded_status';
+            $params[':excluded_status'] = self::CANCELLED_STATUS;
+        }
+
+        return implode(' AND ', $where);
+    }
+
+    public static function totalAmountSql(): string
+    {
+        return 'COALESCE(SUM(ol.quantity * ol.unit_price), 0)';
+    }
+
+    /**
+     * Liste paginée des commandes avec recherche, filtres et tri sécurisé.
+     */
+    public static function paginate(array $filters = [], int $page = 1, int $perPage = 10): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $params = [];
+
+        $where = [self::buildCommonWhere($filters, $params, true)];
+
+        if (!empty($filters['q'])) {
+            $where[] = '(o.table_number LIKE :q OR c.name LIKE :q OR CAST(o.id AS TEXT) LIKE :q)';
+            $params[':q'] = '%' . trim((string) $filters['q']) . '%';
         }
 
         $whereSql = implode(' AND ', $where);
@@ -71,7 +102,7 @@ class Order
 
         $sql = "SELECT o.id, o.table_number, o.status, o.date_order,
                        c.name AS customer_name, u.name AS user_name,
-                       COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total_amount,
+                       " . self::totalAmountSql() . " AS total_amount,
                        COUNT(ol.id) AS lines_count
                 FROM orders o
                 LEFT JOIN customers c ON c.id = o.customer_id

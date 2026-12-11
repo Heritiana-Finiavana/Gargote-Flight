@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Order;
+use app\models\DatePeriod;
 use app\models\Plat;
 use app\models\Stock;
 use app\utils\AuditLogger;
@@ -23,11 +24,18 @@ class OrderController
         $filters = [
             'q' => trim((string) ($_GET['q'] ?? '')),
             'status' => trim((string) ($_GET['status'] ?? '')),
+            'period' => trim((string) ($_GET['period'] ?? DatePeriod::TODAY)),
             'date_from' => trim((string) ($_GET['date_from'] ?? '')),
             'date_to' => trim((string) ($_GET['date_to'] ?? '')),
             'sort' => trim((string) ($_GET['sort'] ?? 'date_order')),
             'dir' => strtoupper(trim((string) ($_GET['dir'] ?? 'DESC'))) === 'ASC' ? 'ASC' : 'DESC',
         ];
+
+        $period = DatePeriod::fromQuery($filters);
+        $filters['period'] = $period['period'];
+        $filters['date_from'] = $period['date_from'];
+        $filters['date_to'] = $period['date_to'];
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = (int) ($_GET['per_page'] ?? 10);
         if (!in_array($perPage, [5, 10, 20, 50], true)) {
@@ -40,6 +48,8 @@ class OrderController
             'orders' => $result['items'],
             'pagination' => $result,
             'filters' => $filters,
+            'period' => $period,
+            'periodChoices' => DatePeriod::choices(),
             'statuses' => Order::STATUSES,
         ], 'content');
         Flight::render('layouts/main', ['title' => 'Commandes — GargoteApp']);

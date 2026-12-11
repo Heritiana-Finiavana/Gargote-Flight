@@ -10,6 +10,15 @@ function orderStatusBadgeClass(string $status): string {
     };
 }
 
+$period = $period ?? [
+    'period' => 'today',
+    'date_from' => date('Y-m-d'),
+    'date_to' => date('Y-m-d'),
+    'label' => 'Aujourd’hui',
+];
+
+$periodChoices = $periodChoices ?? [];
+
 $queryBase = $filters;
 unset($queryBase['page']);
 ?>
@@ -35,21 +44,31 @@ unset($queryBase['page']);
     <!-- Recherche, Filtres & Tri -->
     <form method="GET" action="/orders" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <input type="text" name="q" data-debounce-search="true" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Table, client ou #ID..."
                 class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
             <select name="status" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="">Tous les statuts</option>
+                <option value="">Commandes actives</option>
                 <?php foreach ($statuses as $code => $label): ?>
                     <option value="<?= $code ?>" <?= ($filters['status'] === $code) ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                 <?php endforeach; ?>
             </select>
 
-            <input type="date" name="date_from" value="<?= htmlspecialchars($filters['date_from']) ?>" title="Date de début"
+            <select name="period"
+                class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <?php foreach ($periodChoices as $value => $label): ?>
+                    <option value="<?= htmlspecialchars($value) ?>"
+                        <?= ($period['period'] === $value) ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
+            <input type="date" name="date_from" value="<?= htmlspecialchars($period['date_from']) ?>" title="Date de début"
                 class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
-            <input type="date" name="date_to" value="<?= htmlspecialchars($filters['date_to']) ?>" title="Date de fin"
+            <input type="date" name="date_to" value="<?= htmlspecialchars($period['date_to']) ?>" title="Date de fin"
                 class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
             <div class="flex gap-2">
@@ -66,7 +85,7 @@ unset($queryBase['page']);
             </div>
         </div>
         <div class="flex items-center justify-end gap-2">
-            <a href="/orders" class="px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+            <a href="/orders?period=today" class="px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                 Réinitialiser
             </a>
             <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-800 transition">
