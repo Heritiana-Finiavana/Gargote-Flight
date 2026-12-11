@@ -39,6 +39,7 @@ class PlatController
             'pagination' => $result,
             'categories' => $categories,
             'filters' => $filters,
+            'trashedCount' => Plat::countTrashed(),
         ], 'content');
         Flight::render('layouts/main', ['title' => 'Plats & Menu — GargoteApp']);
     }
@@ -189,8 +190,61 @@ class PlatController
 
         Plat::softDelete($id);
         AuditLogger::log('DELETE', 'plat', $id, "Suppression logique du plat « {$plat['name']} »");
-        $_SESSION['flash_success'] = 'Plat retiré de la carte.';
+        $_SESSION['flash_success'] = 'Plat déplacé dans la corbeille.';
         Flight::redirect('/plats');
+    }
+
+    public static function trash(): void
+    {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_GET['per_page'] ?? 10);
+        if (!in_array($perPage, [5, 10, 20, 50], true)) {
+            $perPage = 10;
+        }
+        $result = Plat::paginateTrashed($page, $perPage);
+        Flight::render('plats/trash', [
+            'plats' => $result['items'],
+            'pagination' => $result,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Corbeille Plats — GargoteApp']);
+    }
+
+    public static function restore(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/plats/trash')) {
+            return;
+        }
+        $plat = Plat::findTrashed($id);
+        if (!$plat) {
+            Flight::notFound();
+            return;
+        }
+        Plat::restore($id);
+        AuditLogger::log('RESTORE', 'plat', $id, "Restauration du plat « {$plat['name']} »");
+        $_SESSION['flash_success'] = 'Plat restauré avec succès.';
+        Flight::redirect('/plats/trash');
+    }
+
+    public static function forceDelete(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/plats/trash')) {
+            return;
+        }
+        $plat = Plat::findTrashed($id);
+        if (!$plat) {
+            Flight::notFound();
+            return;
+        }
+        try {
+            Plat::forceDelete($id);
+            AuditLogger::log('FORCE_DELETE', 'plat', $id, "Suppression définitive du plat « {$plat['name']} »");
+            $_SESSION['flash_success'] = 'Plat supprimé définitivement.';
+        } catch (\Throwable $e) {
+            $_SESSION['flash_error'] = 'Impossible de supprimer définitivement ce plat car il est utilisé dans des commandes existantes.';
+        }
+        Flight::redirect('/plats/trash');
     }
 
     private static function extractFormData(): array

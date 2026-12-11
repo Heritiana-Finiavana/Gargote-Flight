@@ -33,6 +33,7 @@ class CategoryController
             'categories' => $result['items'],
             'pagination' => $result,
             'filters' => $filters,
+            'trashedCount' => Category::countTrashed(),
         ], 'content');
         Flight::render('layouts/main', ['title' => 'Catégories — GargoteApp']);
     }
@@ -147,9 +148,62 @@ class CategoryController
         }
 
         Category::delete($id);
-        AuditLogger::log('DELETE', 'category', $id, "Suppression de la catégorie « {$category['name']} »");
-        $_SESSION['flash_success'] = 'Catégorie supprimée.';
+        AuditLogger::log('DELETE', 'category', $id, "Suppression logique de la catégorie « {$category['name']} »");
+        $_SESSION['flash_success'] = 'Catégorie déplacée dans la corbeille.';
         Flight::redirect('/categories');
+    }
+
+    public static function trash(): void
+    {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_GET['per_page'] ?? 10);
+        if (!in_array($perPage, [5, 10, 20, 50], true)) {
+            $perPage = 10;
+        }
+        $result = Category::paginateTrashed($page, $perPage);
+        Flight::render('categories/trash', [
+            'categories' => $result['items'],
+            'pagination' => $result,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Corbeille Catégories — GargoteApp']);
+    }
+
+    public static function restore(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/categories/trash')) {
+            return;
+        }
+        $cat = Category::findTrashed($id);
+        if (!$cat) {
+            Flight::notFound();
+            return;
+        }
+        Category::restore($id);
+        AuditLogger::log('RESTORE', 'category', $id, "Restauration de la catégorie « {$cat['name']} »");
+        $_SESSION['flash_success'] = 'Catégorie restaurée avec succès.';
+        Flight::redirect('/categories/trash');
+    }
+
+    public static function forceDelete(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/categories/trash')) {
+            return;
+        }
+        $cat = Category::findTrashed($id);
+        if (!$cat) {
+            Flight::notFound();
+            return;
+        }
+        try {
+            Category::forceDelete($id);
+            AuditLogger::log('FORCE_DELETE', 'category', $id, "Suppression définitive de la catégorie « {$cat['name']} »");
+            $_SESSION['flash_success'] = 'Catégorie supprimée définitivement.';
+        } catch (\Throwable $e) {
+            $_SESSION['flash_error'] = 'Impossible de supprimer définitivement cette catégorie car elle est liée à d\'autres données.';
+        }
+        Flight::redirect('/categories/trash');
     }
 
     private static function validate(string $name, ?int $excludeId = null): array
