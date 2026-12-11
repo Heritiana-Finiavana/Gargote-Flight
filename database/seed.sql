@@ -20,10 +20,10 @@ INSERT INTO categories (id, name) VALUES
 --    Note : Les rôles sont : 1=USER, 2=MANAGER, 3=ADMIN
 -- ============================================================================
 INSERT INTO users (id, role_id, name, email, password, email_verified_at, created_at, updated_at) VALUES
-    (1, 3, 'Administrateur', 'admin@gargote.local', 'admin123', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    (2, 2, 'Rivo Gestionnaire', 'manager@gargote.local', 'gestionnaire123', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    (3, 1, 'Soa Serveuse', 'soa.serveur@gargote.local', 'utilisateur123', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    (4, 1, 'Faly Serveur', 'faly.serveur@gargote.local', 'utilisateur123', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+    (1, 3, 'Administrateur', 'admin@gargote.local', '$2y$12$F7WHCKYgCV3Z5pNkQ1O8Le29B0fxFQX93hu7WO/jO15sIEWNGHc2C', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    (2, 2, 'Rivo Gestionnaire', 'manager@gargote.local', '$2y$12$bXSzV2ECau.iYZXzeF7cS.JgaaFO5/tcMVXQKFNt2ZQqpfPoyMd92', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    (3, 1, 'Soa Serveuse', 'soa.serveur@gargote.local', '$2y$12$.kRkP6HTwWKqZm9ztRbx9uZRdeotUwmH.0O6Re/tSOt8yWHeu7ah.', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    (4, 1, 'Faly Serveur', 'faly.serveur@gargote.local', '$2y$12$.kRkP6HTwWKqZm9ztRbx9uZRdeotUwmH.0O6Re/tSOt8yWHeu7ah.', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ============================================================================
 -- 3. CLIENTS

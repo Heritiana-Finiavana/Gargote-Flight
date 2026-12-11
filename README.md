@@ -74,5 +74,5 @@ public/
 | Rôle                     | Email                       | Mot de passe (démo) |
 | :----------------------- | :-------------------------- | :------------------ |
 | Administrateur (`ADMIN`) | `admin@gargote.local`       | `admin123`          |
-| Gestionnaire (`MANAGER`) | `manager@gargote.local`     | `gestionnaire123`   |
-| Utilisateur (`USER`)     | `soa.serveur@gargote.local` | `utilisateur123`    |
+| Gestionnaire (`MANAGER`) | `manager@gargote.local`     | `manager123`        |
+| Utilisateur (`USER`)     | `soa.serveur@gargote.local` | `serveur123`        |
