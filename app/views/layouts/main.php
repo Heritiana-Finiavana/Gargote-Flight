@@ -47,8 +47,9 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
                         <span>Gargote<span class="text-emerald-600">App</span></span>
                     </a>
 
-                    <nav class="hidden md:flex space-x-2">
-                        <?php
+                    <?php
+                    $navLinks = [];
+                    if ($currentUser) {
                         $navLinks = [
                             '/' => 'Accueil',
                             '/plats' => 'Plats & Menu',
@@ -58,16 +59,21 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
                             '/customers' => 'Clients',
                             '/audit-logs' => 'Audit'
                         ];
-
-                        foreach ($navLinks as $url => $label):
-                            $isActive = ($currentUri === $url || ($url !== '/' && str_starts_with($currentUri, $url)));
-                            $class = $isActive
-                                ? 'bg-slate-100 text-slate-900 font-semibold px-3 py-2 rounded-md text-sm'
-                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md text-sm font-medium transition';
-                        ?>
-                            <a href="<?= $url ?>" class="<?= $class ?>"><?= $label ?></a>
-                        <?php endforeach; ?>
-                    </nav>
+                    }
+                    ?>
+                    <?php if (!empty($navLinks)): ?>
+                        <nav class="hidden md:flex space-x-2">
+                            <?php
+                            foreach ($navLinks as $url => $label):
+                                $isActive = ($currentUri === $url || ($url !== '/' && str_starts_with($currentUri, $url)));
+                                $class = $isActive
+                                    ? 'bg-slate-100 text-slate-900 font-semibold px-3 py-2 rounded-md text-sm'
+                                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md text-sm font-medium transition';
+                            ?>
+                                <a href="<?= $url ?>" class="<?= $class ?>"><?= $label ?></a>
+                            <?php endforeach; ?>
+                        </nav>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Espace Utilisateur & Session -->
@@ -89,7 +95,6 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
                             Déconnexion
                         </a>
                     <?php else: ?>
-                        <a href="/profile" class="text-sm font-medium text-slate-600 hover:text-slate-900 px-2.5 py-2 hidden sm:inline-block">Profil</a>
                         <a href="/login" class="text-sm font-medium text-slate-700 hover:text-slate-900 px-3 py-2">Connexion</a>
                         <a href="/register" class="text-sm font-medium bg-emerald-600 text-white px-3 py-2 rounded-md hover:bg-emerald-700 shadow-sm transition">Inscription</a>
                     <?php endif; ?>
@@ -103,9 +108,14 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
         </div>
         <!-- Menu Mobile -->
         <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
-            <?php foreach ($navLinks as $url => $label): ?>
-                <a href="<?= $url ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100"><?= $label ?></a>
-            <?php endforeach; ?>
+            <?php if (!empty($navLinks)): ?>
+                <?php foreach ($navLinks as $url => $label): ?>
+                    <a href="<?= $url ?>" class="block px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100"><?= $label ?></a>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <a href="/login" class="block px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100">Connexion</a>
+                <a href="/register" class="block px-3 py-2 rounded-md text-sm font-medium text-emerald-700 hover:bg-emerald-50">Inscription</a>
+            <?php endif; ?>
         </div>
     </header>
 
