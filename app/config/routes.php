@@ -94,6 +94,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('/categories', function () use ($router) {
 		$router->get('', [CategoryController::class, 'index']);
 		$router->group('', function () use ($router) {
+			$router->get('/trash', [CategoryController::class, 'trash']);
+			$router->post('/@id:[0-9]+/restore', [CategoryController::class, 'restore']);
 			$router->get('/create', [CategoryController::class, 'createForm']);
 			$router->post('/create', [CategoryController::class, 'store']);
 			$router->get('/@id:[0-9]+/edit', [CategoryController::class, 'editForm']);
@@ -102,6 +104,11 @@ $router->group('', function (Router $router) use ($app) {
 		}, [function () {
 			return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']);
 		}]);
+		$router->group('', function () use ($router) {
+			$router->post('/@id:[0-9]+/force-delete', [CategoryController::class, 'forceDelete']);
+		}, [function () {
+			return AuthMiddleware::requireRole(['ADMIN']);
+		}]);
 	}, [function () {
 		return AuthMiddleware::requireAuth();
 	}]);
@@ -109,6 +116,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('/plats', function () use ($router) {
 		$router->get('', [PlatController::class, 'index']);
 		$router->group('', function () use ($router) {
+			$router->get('/trash', [PlatController::class, 'trash']);
+			$router->post('/@id:[0-9]+/restore', [PlatController::class, 'restore']);
 			$router->get('/create', [PlatController::class, 'createForm']);
 			$router->post('/create', [PlatController::class, 'store']);
 			$router->get('/@id:[0-9]+/edit', [PlatController::class, 'editForm']);
@@ -117,6 +126,11 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/@id:[0-9]+/delete', [PlatController::class, 'delete']);
 		}, [function () {
 			return AuthMiddleware::requireRole(['MANAGER', 'ADMIN']);
+		}]);
+		$router->group('', function () use ($router) {
+			$router->post('/@id:[0-9]+/force-delete', [PlatController::class, 'forceDelete']);
+		}, [function () {
+			return AuthMiddleware::requireRole(['ADMIN']);
 		}]);
 	}, [function () {
 		return AuthMiddleware::requireAuth();
@@ -165,6 +179,9 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/customers', function () use ($router) {
 		$router->get('', [CustomerController::class, 'index']);
+		$router->get('/trash', [CustomerController::class, 'trash']);
+		$router->post('/@id:[0-9]+/restore', [CustomerController::class, 'restore']);
+		$router->post('/@id:[0-9]+/force-delete', [CustomerController::class, 'forceDelete']);
 		$router->get('/@id:[0-9]+', [CustomerController::class, 'show']);
 		$router->get('/create', [CustomerController::class, 'createForm']);
 		$router->post('/create', [CustomerController::class, 'store']);

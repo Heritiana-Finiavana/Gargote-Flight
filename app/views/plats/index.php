@@ -5,6 +5,14 @@
             <p class="text-sm text-slate-500 mt-1">Gérez la carte, les tarifs et la disponibilité en temps réel.</p>
         </div>
         <div class="flex items-center gap-2.5">
+            <?php if (in_array($_SESSION['user']['role_code'] ?? '', ['MANAGER', 'ADMIN'], true)): ?>
+                <a href="/plats/trash" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    Corbeille (<?= (int) ($trashedCount ?? 0) ?>)
+                </a>
+            <?php endif; ?>
             <a href="/categories" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition">
                 Catégories
             </a>

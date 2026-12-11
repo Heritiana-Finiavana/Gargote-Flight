@@ -35,6 +35,7 @@ class CustomerController
             'customers' => $result['items'],
             'pagination' => $result,
             'filters' => $filters,
+            'trashedCount' => Customer::countTrashed(),
         ], 'content');
         Flight::render('layouts/main', ['title' => 'Clients — GargoteApp']);
     }
@@ -176,8 +177,61 @@ class CustomerController
 
         Customer::softDelete($id);
         AuditLogger::log('DELETE', 'customer', $id, "Suppression logique du client « {$customer['name']} »");
-        $_SESSION['flash_success'] = 'Client supprimé.';
+        $_SESSION['flash_success'] = 'Client déplacé dans la corbeille.';
         Flight::redirect('/customers');
+    }
+
+    public static function trash(): void
+    {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_GET['per_page'] ?? 10);
+        if (!in_array($perPage, [5, 10, 20, 50], true)) {
+            $perPage = 10;
+        }
+        $result = Customer::paginateTrashed($page, $perPage);
+        Flight::render('customers/trash', [
+            'customers' => $result['items'],
+            'pagination' => $result,
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Corbeille Clients — GargoteApp']);
+    }
+
+    public static function restore(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/customers/trash')) {
+            return;
+        }
+        $customer = Customer::findTrashed($id);
+        if (!$customer) {
+            Flight::notFound();
+            return;
+        }
+        Customer::restore($id);
+        AuditLogger::log('RESTORE', 'customer', $id, "Restauration du client « {$customer['name']} »");
+        $_SESSION['flash_success'] = 'Client restauré avec succès.';
+        Flight::redirect('/customers/trash');
+    }
+
+    public static function forceDelete(int|string $id): void
+    {
+        $id = (int) $id;
+        if (!Csrf::verifyOrRedirect('/customers/trash')) {
+            return;
+        }
+        $customer = Customer::findTrashed($id);
+        if (!$customer) {
+            Flight::notFound();
+            return;
+        }
+        try {
+            Customer::forceDelete($id);
+            AuditLogger::log('FORCE_DELETE', 'customer', $id, "Suppression définitive du client « {$customer['name']} »");
+            $_SESSION['flash_success'] = 'Client supprimé définitivement.';
+        } catch (\Throwable $e) {
+            $_SESSION['flash_error'] = 'Impossible de supprimer définitivement ce client.';
+        }
+        Flight::redirect('/customers/trash');
     }
 
     private static function extractFormData(): array
