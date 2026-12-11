@@ -193,10 +193,14 @@ $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
         </div>
         <?php else: ?>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
             <?php if (in_array($userRole, ['MANAGER', 'ADMIN'], true)): ?>
             <?php if ((int) ($alerts['low_stock_count'] ?? 0) > 0): ?>
             <article class="flex items-start gap-4 rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+                <svg aria-hidden="true" class="mt-0.5 h-6 w-6 shrink-0 text-amber-700" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M12 9v3m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z" />
+                </svg>
                 <div class="flex-1">
                     <h3 class="font-semibold text-slate-900">Stock bas</h3>
                     <p class="mt-1 text-sm text-slate-600">
@@ -212,7 +216,11 @@ $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
 
             <?php if ((int) ($alerts['out_of_stock_count'] ?? 0) > 0): ?>
             <article class="flex items-start gap-4 rounded-xl border border-rose-200 bg-white p-5 shadow-sm">
-
+                <svg aria-hidden="true" class="mt-0.5 h-6 w-6 shrink-0 text-rose-700" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m9 9 6 6m0-6-6 6" />
+                </svg>
                 <div class="flex-1">
                     <h3 class="font-semibold text-slate-900">Rupture de stock</h3>
                     <p class="mt-1 text-sm text-slate-600">
@@ -229,7 +237,11 @@ $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
 
             <?php if ((int) ($alerts['overdue_orders_count'] ?? 0) > 0): ?>
             <article class="flex items-start gap-4 rounded-xl border border-rose-200 bg-white p-5 shadow-sm">
-
+                <svg aria-hidden="true" class="mt-0.5 h-6 w-6 shrink-0 text-rose-700" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 7v5l3 2" />
+                </svg>
                 <div class="flex-1">
                     <h3 class="font-semibold text-slate-900">Commandes en retard</h3>
                     <p class="mt-1 text-sm text-slate-600">
