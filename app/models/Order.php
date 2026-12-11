@@ -19,6 +19,11 @@ class Order
         'ANNULEE' => 'Annulée',
     ];
 
+    public const OVERDUE_STATUSES = [
+        'EN_ATTENTE',
+        'EN_PREPARATION',
+    ];
+
     public const ALLOWED_TRANSITIONS = [
         'EN_ATTENTE' => ['EN_PREPARATION', 'ANNULEE'],
         'EN_PREPARATION' => ['SERVIE', 'ANNULEE'],
@@ -116,6 +121,27 @@ class Order
         }
 
         return implode(' AND ', $where);
+    }
+
+    /**
+     * Construit le filtre SQL des commandes en retard.
+     */
+    public static function buildOverdueWhere(
+        string $today,
+        array &$params
+    ): string {
+        $params[':overdue_today'] = $today;
+        $params[':overdue_status_waiting'] = self::OVERDUE_STATUSES[0];
+        $params[':overdue_status_preparation'] = self::OVERDUE_STATUSES[1];
+
+        return "
+        o.deleted_at IS NULL
+        AND o.status IN (
+            :overdue_status_waiting,
+            :overdue_status_preparation
+        )
+        AND o.date_order < :overdue_today
+    ";
     }
 
     public static function totalAmountSql(): string
