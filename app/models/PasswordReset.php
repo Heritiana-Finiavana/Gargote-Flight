@@ -10,12 +10,25 @@ use PDO;
 class PasswordReset
 {
     /**
-     * Crée un jeton de réinitialisation valide pendant 1 heure.
+     * Compte le nombre de demandes de réinitialisation effectuées aujourd'hui pour un email.
      */
-    public static function createToken(string $email): string
+    public static function countTodayByEmail(string $email): int
+    {
+        $stmt = Flight::db()->prepare(
+            "SELECT COUNT(*) FROM password_resets
+             WHERE LOWER(email) = LOWER(:email) AND DATE(created_at) = DATE('now')"
+        );
+        $stmt->execute([':email' => strtolower(trim($email))]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Crée un jeton de réinitialisation valide pendant la durée configurée (défaut : 1 heure).
+     */
+    public static function createToken(string $email, int $ttlSeconds = 3600): string
     {
         $token = bin2hex(random_bytes(32));
-        $expiresAt = date('Y-m-d H:i:s', time() + 3600);
+        $expiresAt = date('Y-m-d H:i:s', time() + max(60, $ttlSeconds));
 
         $stmt = Flight::db()->prepare(
             'INSERT INTO password_resets (email, token, expires_at) VALUES (:email, :token, :expires_at)'

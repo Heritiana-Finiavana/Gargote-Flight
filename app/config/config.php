@@ -76,6 +76,11 @@ return [
 		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'gargote.sqlite', // Path to SQLite file
 	],
 
+	'password_reset' => [
+		'max_requests_per_day' => 2,
+		'token_ttl_seconds' => 3600,
+	],
+
 	// Google OAuth Credentials
 	// 'google_oauth' => [
 	//     'client_id'     => 'your_client_id',     // Google API client ID
