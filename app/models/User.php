@@ -98,7 +98,7 @@ class User
 
         return $stmt->execute([':id' => $id]);
     }
-}
+
     public static function paginate(array $filters = [], int $page = 1, int $perPage = 10): array
     {
         $page = max(1, $page);
