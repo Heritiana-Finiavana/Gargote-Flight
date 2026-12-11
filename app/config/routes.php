@@ -7,6 +7,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\AuditLogController;
 use app\controllers\CategoryController;
 use app\controllers\CustomerController;
+use app\controllers\HomeController;
 use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
 use app\controllers\PlatController;
@@ -42,12 +43,7 @@ $router->group('', function (Router $router) {
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
 
-	Flight::route('GET /', function () {
-		Flight::render('home', [], 'content');
-		Flight::render('layouts/main', [
-			'title' => 'Accueil — Gargote'
-		]);
-	});
+	Flight::route('GET /', [HomeController::class, 'index']);
 
 	Flight::map('notFound', function () use ($app) {
 		$app->response()->status(404);
