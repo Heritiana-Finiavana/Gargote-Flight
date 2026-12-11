@@ -1,7 +1,7 @@
 <div class="space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Gestion des Stocks</h1>
+            <h1 class="text-2xl font-bold text-slate-900"><?= htmlspecialchars(\app\utils\I18n::t('title.stocks')) ?></h1>
             <p class="text-sm text-slate-500 mt-1">La disponibilité des plats est calculée automatiquement à partir de leur stock.</p>
         </div>
         <a href="/stocks/entry" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">

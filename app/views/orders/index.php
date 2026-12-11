@@ -25,7 +25,7 @@ unset($queryBase['page']);
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Commandes</h1>
+            <h1 class="text-2xl font-bold text-slate-900"><?= htmlspecialchars(\app\utils\I18n::t('title.orders')) ?></h1>
             <p class="text-sm text-slate-500 mt-1">Suivez les commandes en salle et au comptoir, filtrez par statut et consultez les détails.</p>
         </div>
         <div class="flex items-center gap-2.5">

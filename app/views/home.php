@@ -32,7 +32,7 @@ $chartEndpoint = $chartEndpoint ?? '/api/dashboard/evolution';
             </span>
 
             <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                Gestion quotidienne de la gargote
+                <?= htmlspecialchars(\app\utils\I18n::t('title.home')) ?>
             </h1>
 
             <p class="mt-3 text-emerald-100 text-sm sm:text-base leading-relaxed">

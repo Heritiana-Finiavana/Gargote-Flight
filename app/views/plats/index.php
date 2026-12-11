@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Plats & Menu</h1>
+            <h1 class="text-2xl font-bold text-slate-900"><?= htmlspecialchars(\app\utils\I18n::t('title.plats')) ?></h1>
             <p class="text-sm text-slate-500 mt-1">Gérez la carte, les tarifs et la disponibilité en temps réel.</p>
         </div>
         <div class="flex items-center gap-2.5">

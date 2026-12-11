@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\User;
+use app\models\UserPreference;
 use app\utils\AuditLogger;
 use app\utils\Csrf;
+use app\utils\I18n;
 use app\utils\Validator;
 use Flight;
 
@@ -138,30 +140,48 @@ class ProfileController
      */
     public static function settings(): void
     {
-        $settings = $_SESSION['user_settings'] ?? [
-            'compact_mode' => false,
-            'confirm_actions' => true,
-        ];
+        $userId = self::currentUserId();
+        $settings = $userId
+            ? UserPreference::forUser($userId)
+            : ($_SESSION['user_settings'] ?? UserPreference::defaults());
+
+        $_SESSION['user_settings'] = $settings;
 
         Flight::render('profile/settings', ['settings' => $settings], 'content');
-        Flight::render('layouts/main', ['title' => 'Paramètres — GargoteApp']);
+        Flight::render('layouts/main', ['title' => I18n::t('title.settings') . ' — GargoteApp']);
     }
 
     /**
-     * Enregistre les paramètres utilisateur en session.
+     * Enregistre les paramètres utilisateur côté serveur (base de données + session).
      */
     public static function updateSettings(): void
     {
-        if (!Csrf::verifyOrRedirect('/settings')) {
+        if (!Csrf::verifyOrRedirect(I18n::url('/settings'))) {
             return;
         }
 
-        $_SESSION['user_settings'] = [
+        $language = trim((string) ($_POST['language'] ?? 'fr'));
+        if (!in_array($language, UserPreference::SUPPORTED_LANGUAGES, true)) {
+            $language = 'fr';
+        }
+
+        $prefs = [
+            'language' => $language,
+            'notifications_enabled' => isset($_POST['notifications_enabled']),
             'compact_mode' => isset($_POST['compact_mode']),
             'confirm_actions' => isset($_POST['confirm_actions']),
         ];
 
-        $_SESSION['flash_success'] = 'Préférences enregistrées.';
-        Flight::redirect('/settings');
+        $userId = self::currentUserId();
+        if ($userId) {
+            UserPreference::upsert($userId, $prefs);
+            AuditLogger::log('UPDATE_PREFERENCES', 'user', $userId, "Préférences enregistrées (langue={$language}, notifications=" . ($prefs['notifications_enabled'] ? '1' : '0') . ")", $userId);
+        }
+
+        $_SESSION['user_settings'] = $prefs;
+        I18n::setLocale($language);
+
+        $_SESSION['flash_success'] = $language === 'en' ? 'Preferences saved.' : 'Préférences enregistrées.';
+        Flight::redirect(I18n::url('/settings'));
     }
 }
