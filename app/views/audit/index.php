@@ -14,7 +14,7 @@ unset($queryBase['page']);
     </div>
 
     <!-- Filtres -->
-    <form method="GET" action="/audit-logs" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-6 gap-3">
+    <form method="GET" action="/admin/journal" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-6 gap-3">
         <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort'] ?? 'created_at') ?>">
         <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir'] ?? 'DESC') ?>">
         <input type="hidden" name="per_page" value="<?= (int) ($pagination['perPage'] ?? 10) ?>">
@@ -42,7 +42,7 @@ unset($queryBase['page']);
             <button type="submit" class="flex-1 px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-semibold hover:bg-slate-800 transition">
                 Filtrer
             </button>
-            <a href="/audit-logs" class="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition">
+            <a href="/admin/journal" class="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition">
                 Réinitialiser
             </a>
         </div>
@@ -60,7 +60,7 @@ unset($queryBase['page']);
             <table class="min-w-full divide-y divide-slate-200">
                 <thead class="bg-slate-50">
                     <tr>
-                        <?php $sortBaseUrl = '/audit-logs'; $sortFilters = array_merge($filters, ['per_page' => $pagination['perPage'] ?? 10]); ?>
+                        <?php $sortBaseUrl = '/admin/journal'; $sortFilters = array_merge($filters, ['per_page' => $pagination['perPage'] ?? 10]); ?>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
                             <?php $sortLabel = 'Date'; $sortField = 'created_at'; $sortAlign = 'left'; include __DIR__ . '/../components/sort_header.php'; ?>
                         </th>
@@ -99,7 +99,7 @@ unset($queryBase['page']);
         </div>
 
         <?php
-        $paginationBaseUrl = '/audit-logs';
+        $paginationBaseUrl = '/admin/journal';
         $paginationQuery = $queryBase;
         include __DIR__ . '/../components/pagination.php';
         ?>

@@ -55,6 +55,13 @@ class AuthController
         $user = $this->userModel->findUserByEmail($email);
 
         if (!$user || !User::verifyPassword($password, (string) $user['password'])) {
+            AuditLogger::log(
+                'LOGIN_FAILED',
+                'user',
+                $user ? (int) $user['id'] : null,
+                "Tentative de connexion échouée pour {$email}",
+                $user ? (int) $user['id'] : null
+            );
             Flight::render('auth/login', [
                 'email' => $email,
                 'errors' => ['password' => 'Adresse email ou mot de passe incorrect.'],

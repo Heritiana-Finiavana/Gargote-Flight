@@ -140,7 +140,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetForm']);
 	$router->post('/reset-password/@token:[a-f0-9]+', [PasswordResetController::class, 'resetPassword']);
 
-	$router->group('/audit-logs', function () use ($router) {
+	$router->group('/admin/journal', function () use ($router) {
 		$router->get('', [AuditLogController::class, 'index']);
 	}, [function () { return AuthMiddleware::requireRole(['ADMIN']); }]);
 
