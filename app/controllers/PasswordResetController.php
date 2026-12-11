@@ -51,14 +51,39 @@ class PasswordResetController
         }
 
         $user = User::findByEmail($email);
-        $resetLink = null;
-        if ($user) {
-            $token = PasswordReset::createToken($email);
-            $resetLink = '/reset-password/' . $token;
-            AuditLogger::log('REQUEST_RESET', 'user', (int) $user['id'], "Demande de réinitialisation pour {$email}", (int) $user['id']);
+        if (!$user) {
+            $validator->addError('email', 'Aucun compte n\'est rattaché à cette adresse email.');
+            Flight::render('auth/forgot_password', [
+                'email' => $email,
+                'errors' => $validator->errors(),
+                'resetLink' => null,
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Mot de passe oublié — GargoteApp']);
+            return;
         }
 
-        $_SESSION['flash_success'] = 'Si cette adresse email existe dans notre système, un lien de réinitialisation a été généré.';
+        $appConfig = Flight::get('config') ?? [];
+        $maxPerDay = max(1, (int) ($appConfig['password_reset']['max_requests_per_day'] ?? 2));
+        $ttlSeconds = max(60, (int) ($appConfig['password_reset']['token_ttl_seconds'] ?? 3600));
+
+        $todayCount = PasswordReset::countTodayByEmail($email);
+        if ($todayCount >= $maxPerDay) {
+            $validator->addError('email', "Limite quotidienne atteinte : maximum {$maxPerDay} demande(s) de réinitialisation par jour.");
+            Flight::render('auth/forgot_password', [
+                'email' => $email,
+                'errors' => $validator->errors(),
+                'resetLink' => null,
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Mot de passe oublié — GargoteApp']);
+            return;
+        }
+
+        $token = PasswordReset::createToken($email, $ttlSeconds);
+        $resetLink = '/reset-password/' . $token;
+        AuditLogger::log('REQUEST_RESET', 'user', (int) $user['id'], "Demande de réinitialisation pour {$email}", (int) $user['id']);
+
+        $remaining = $maxPerDay - ($todayCount + 1);
+        $_SESSION['flash_success'] = "Un lien de réinitialisation a été généré. Demandes restantes aujourd'hui : {$remaining}/{$maxPerDay}.";
 
         Flight::render('auth/forgot_password', [
             'email' => '',

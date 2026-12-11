@@ -92,6 +92,7 @@ if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
 if (php_sapi_name() !== 'cli') {
 	\app\utils\Csrf::token();
 }
+$app->set('config', $config);
 
 // SQLite Example:
 $dsn = 'sqlite:' . $config['database']['file_path'];
