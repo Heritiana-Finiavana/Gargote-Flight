@@ -201,4 +201,72 @@ class DashboardModel
 
         return $dateObject->format('Y-m-d');
     }
+
+    /**
+     * Retourne les comptes des alertes du dashboard.
+     *
+     * Les alertes décrivent l'état actuel des stocks et des commandes.
+     * Elles ne dépendent donc pas de la période des KPI.
+     */
+    public static function getAlerts(): array
+    {
+        return [
+            'low_stock_count' => self::countStockState('low'),
+            'out_of_stock_count' => self::countStockState('rupture'),
+            'overdue_orders_count' => self::countOverdueOrders(),
+        ];
+    }
+
+    /**
+     * Compte les plats correspondant à un état de stock.
+     */
+    private static function countStockState(string $state): int
+    {
+        $stateCondition = Stock::stateConditionSql($state);
+
+        if ($stateCondition === null) {
+            return 0;
+        }
+
+        $sql = "
+            SELECT COUNT(*)
+            FROM plats p
+            LEFT JOIN stocks s
+                ON s.plat_id = p.id
+            WHERE p.deleted_at IS NULL
+              AND {$stateCondition}
+        ";
+
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Compte les commandes en attente ou en préparation
+     * dont la date de commande est antérieure à aujourd'hui.
+     */
+    private static function countOverdueOrders(): int
+    {
+        $params = [];
+
+        $where = Order::buildOverdueWhere(
+            date('Y-m-d'),
+            $params
+        );
+
+        $sql = "
+            SELECT COUNT(*)
+            FROM orders o
+            WHERE {$where}
+        ";
+
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    
 }

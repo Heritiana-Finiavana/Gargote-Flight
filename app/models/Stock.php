@@ -27,12 +27,12 @@ class Stock
             $params[':q'] = '%' . trim((string) $filters['q']) . '%';
         }
 
-        if (($filters['state'] ?? '') === 'rupture') {
-            $where[] = 'COALESCE(s.quantity, 0) <= 0';
-        } elseif (($filters['state'] ?? '') === 'low') {
-            $where[] = 'COALESCE(s.quantity, 0) > 0 AND COALESCE(s.quantity, 0) <= COALESCE(s.min_threshold, 5)';
-        } elseif (($filters['state'] ?? '') === 'ok') {
-            $where[] = 'COALESCE(s.quantity, 0) > COALESCE(s.min_threshold, 5)';
+        $stateCondition = self::stateConditionSql(
+            (string) ($filters['state'] ?? '')
+        );
+
+        if ($stateCondition !== null) {
+            $where[] = $stateCondition;
         }
 
         $whereSql = implode(' AND ', $where);
@@ -249,5 +249,28 @@ class Stock
         $available = $qty > 0 ? 1 : 0;
         $stmt = Flight::db()->prepare('UPDATE plats SET is_available = :avail WHERE id = :id');
         $stmt->execute([':avail' => $available, ':id' => $platId]);
+    }
+
+    /**
+     * Retourne la condition SQL d'un état de stock.
+     *
+     * L'alias "s" désigne la table stocks.
+     */
+    public static function stateConditionSql(string $state): ?string
+    {
+        return match ($state) {
+            'rupture' => 'COALESCE(s.quantity, 0) <= 0',
+
+            'low' => '
+            COALESCE(s.quantity, 0) > 0
+            AND COALESCE(s.quantity, 0) <= COALESCE(s.min_threshold, 5)
+        ',
+
+            'ok' => '
+            COALESCE(s.quantity, 0) > COALESCE(s.min_threshold, 5)
+        ',
+
+            default => null,
+        };
     }
 }

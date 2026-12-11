@@ -17,9 +17,11 @@ class HomeController
         if (!empty($_SESSION['user']['id'])) {
             $period = DatePeriod::fromQuery($_GET);
             $dashboard = DashboardModel::getKpis($period);
+            $alerts = DashboardModel::getAlerts();
 
             Flight::render('home', [
                 'dashboard' => $dashboard,
+                'alerts' => $alerts,
                 'period' => $period,
                 'periodChoices' => DatePeriod::choices(),
                 'chartEndpoint' => '/api/dashboard/evolution',
@@ -43,7 +45,6 @@ class HomeController
         ];
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
-
         $perPage = (int) ($_GET['per_page'] ?? 10);
 
         if (!in_array($perPage, [5, 10, 20, 50], true)) {
