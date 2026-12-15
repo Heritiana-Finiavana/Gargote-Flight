@@ -99,13 +99,20 @@ class CommandeControllerV1
             return;
         }
 
-        $tableNumber = isset($data['table_number']) ? trim((string) $data['table_number']) : '';
+        $erreurs = Order::valider($data);
+        if (!empty($erreurs)) {
+            $premierChamp = array_key_first($erreurs);
+            Reponse::erreur($premierChamp . ' : ' . $erreurs[$premierChamp], 400);
+            return;
+        }
+
+        $tableNumber = trim((string) $data['table_number']);
         $customerId  = !empty($data['customer_id']) ? (int) $data['customer_id'] : null;
-        $dateOrder   = !empty($data['date_order']) ? trim((string) $data['date_order']) : date('Y-m-d');
+        $dateOrder   = trim((string) $data['date_order']);
         $lines       = $data['lines'] ?? [];
 
-        if ($tableNumber === '' || !is_array($lines) || count($lines) === 0) {
-            Reponse::erreur('Champs invalides ou manquants (table_number, lines)', 400);
+        if (!is_array($lines) || count($lines) === 0) {
+            Reponse::erreur('lines : obligatoire', 400);
             return;
         }
 
@@ -129,6 +136,7 @@ class CommandeControllerV1
                 'customer_id'  => $customerId,
                 'table_number' => $tableNumber,
                 'date_order'   => $dateOrder,
+                'status'       => $data['status'] ?? 'EN_ATTENTE',
             ], $lines);
         } catch (\Throwable $e) {
             Reponse::erreur('Impossible de créer la commande : ' . $e->getMessage(), 400);
@@ -162,36 +170,22 @@ class CommandeControllerV1
             return;
         }
 
-        if (!array_key_exists('status', $data) || !is_string($data['status'])) {
-            Reponse::erreur('Champ status requis', 400);
+        $erreurs = Order::valider($data, true);
+        if (!empty($erreurs)) {
+            $premierChamp = array_key_first($erreurs);
+            Reponse::erreur($premierChamp . ' : ' . $erreurs[$premierChamp], 400);
             return;
-        }
-
-        $newStatus = strtoupper(trim($data['status']));
-        if (!array_key_exists($newStatus, Order::STATUSES)) {
-            Reponse::erreur('Statut invalide', 400);
-            return;
-        }
-
-        if ($newStatus !== (string) $existing['status']) {
-            $updatedStatus = Order::updateStatus($orderId, $newStatus);
-            if (!$updatedStatus) {
-                Reponse::erreur('Transition de statut non autorisée', 400);
-                return;
-            }
         }
 
         $updated = Order::update($orderId, $data);
-
         if (!$updated) {
-            Reponse::erreur('Impossible de mettre à jour la commande', 400);
+            Reponse::erreur('Modification impossible ou transition de statut invalide', 400);
             return;
         }
 
         $updatedOrder = Order::findWithLines($orderId);
 
         Reponse::ok($updatedOrder, 200);
-        Flight::response()->header('Location', '/api/v1/commandes/' . $orderId);
     }
 
     public static function delete(string $id): void
@@ -213,6 +207,5 @@ class CommandeControllerV1
         }
 
         Reponse::ok(['message' => 'Commande supprimée avec succès'], 204);
-
     }
 }
