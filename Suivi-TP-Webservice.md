@@ -11,19 +11,19 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé                         | Statut  | Temps passé (min) | Commit (hash court) |
-| ------ | -------------------------------- | ------- | ----------------- | ------------------- |
-| 0      | Préparation                      | Fait    | 5mn               | e2b83a4             |
-| 1      | Isoler le modèle                 | Fait    | 0mn               | e2b83a4             |
-| 2      | Première route API v1            | Fait    | 10m               | cbf58c9             |
-| 3      | Codes HTTP et erreurs JSON       | Fait    | 5mn               | 7268038             |
-| 4      | POST, PUT, DELETE                | À faire |                   |                     |
-| 5      | Validation et format d'erreur v1 | À faire |                   |                     |
-| 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
-| 7      | Version 2                        | À faire |                   |                     |
-| 8      | Dépréciation de la v1            | À faire |                   |                     |
-| 9      | Documentation                    | À faire |                   |                     |
-| 10     | Facultatif                       | À faire |                   |                     |
+| Partie | Intitulé                         | Statut   | Temps passé (min) | Commit (hash court) |
+| ------ | -------------------------------- | -------- | ----------------- | ------------------- |
+| 0      | Préparation                      | Fait     | 5mn               | e2b83a4             |
+| 1      | Isoler le modèle                 | Fait     | 0mn               | e2b83a4             |
+| 2      | Première route API v1            | Fait     | 10m               | 18bacc2             |
+| 3      | Codes HTTP et erreurs JSON       | Fait     | 5mn               |                     |
+| 4      | POST, PUT, DELETE                | En cours |                   |                     |
+| 5      | Validation et format d'erreur v1 | À faire  |                   |                     |
+| 6      | Pourquoi versionner (exercice)   | En cours |                   |                     |
+| 7      | Version 2                        | À faire  |                   |                     |
+| 8      | Dépréciation de la v1            | À faire  |                   |                     |
+| 9      | Documentation                    | À faire  |                   |                     |
+| 10     | Facultatif                       | À faire  |                   |                     |
 
 ---
 
@@ -78,6 +78,23 @@ Set-Cookie: tracy-session=be68a405bd; expires=Wed, 15 Dec 2027 14:00:34 GMT; Max
 Content-Type: application/json
 
 {"erreur":"Commande introuvable 99"}
+
+
+curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:08:18 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=2b09aa1effe694fe26384c27a605e629; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=6bed34ce12; expires=Wed, 15 Dec 2027 14:08:18 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}✔ curl -i http://localhost:8000/api/v1/inconnu    réussie après 157ms
+sandih@sandih-UX303UA:~ ➜
 ```
 
 ### Partie 4 — POST / PUT / DELETE
@@ -108,14 +125,14 @@ Content-Type: application/json
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| #   | Changement                                       | Compatible ou cassant | Justification (1 phrase) |
-| --- | ------------------------------------------------ | --------------------- | ------------------------ |
-| 1   | Ajouter le champ `email`                         |                       |                          |
-| 2   | Renommer `date_cmd` en `date_commande`           |                       |                          |
-| 3   | Passer `montant` à un objet `{valeur, devise}`   |                       |                          |
-| 4   | Ajouter le paramètre facultatif `?statut=`       |                       |                          |
-| 5   | Entourer la liste d'un objet `{ "data": [...] }` |                       |                          |
-| 6   | Renvoyer 404 au lieu d'une liste vide            |                       |                          |
+| #   | Changement                                       | Compatible ou cassant | Justification (1 phrase)                                                                                          |
+| --- | ------------------------------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | Ajouter le champ `email`                         | Compatible            | L'ajout d'un champ ne perturbe pas les clients existants qui ignorent les champs supplémentaires.                 |
+| 2   | Renommer `date_cmd` en `date_commande`           | Cassant               | Les clients qui utilisent date_cmd ne trouveront plus ce champ dans la réponse.                                   |
+| 3   | Passer `montant` à un objet `{valeur, devise}`   | Cassant               | Le type de montant change et les clients qui attendent un nombre ne pourront plus le traiter correctement.        |
+| 4   | Ajouter le paramètre facultatif `?statut=`       | Compatible            | Les anciens clients peuvent continuer à envoyer leurs requêtes sans utiliser ce nouveau paramètre.                |
+| 5   | Entourer la liste d'un objet `{ "data": [...] }` | Cassant               | La structure JSON change et les clients qui attendent directement un tableau ne pourront plus le lire.            |
+| 6   | Renvoyer 404 au lieu d'une liste vide            | Cassant               | Les clients qui attendent un statut HTTP 200 pour une liste vide risquent de traiter la réponse comme une erreur. |
 
 ---
 
