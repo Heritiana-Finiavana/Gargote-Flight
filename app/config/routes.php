@@ -4,6 +4,7 @@ use app\controllers\AuthController;
 use app\controllers\UserController;
 use app\middlewares\AuthMiddleware;
 use app\controllers\AdminUserController;
+use app\controllers\api\v1\CommandeControllerV1;
 use app\controllers\ApiExampleController;
 use app\controllers\AuditLogController;
 use app\controllers\CategoryController;
@@ -31,7 +32,9 @@ $router->group('', function (Router $router) {
 	$router->get('/logout', [AuthController::class, 'logout']);
 	$router->get('/register', [UserController::class, 'showRegisterForm']);
 	$router->post('/register', [UserController::class, 'register']);
-	$router->get('/verify-email/@token:[a-f0-9]+',[EmailVerificationController::class, 'verify']
+	$router->get(
+		'/verify-email/@token:[a-f0-9]+',
+		[EmailVerificationController::class, 'verify']
 	);
 
 	$router->group('/auth', function (Router $router) {
@@ -233,5 +236,10 @@ $router->group('', function (Router $router) use ($app) {
 				return AuthMiddleware::requireAuth();
 			}
 		]);
+	});
+
+	Flight::group('/api/v1', function () {
+		Flight::route('GET /commandes', [CommandeControllerV1::class, 'index']);
+		Flight::route('GET /commandes/@id', [CommandeControllerV1::class, 'show']);
 	});
 }, [SecurityHeadersMiddleware::class]);
