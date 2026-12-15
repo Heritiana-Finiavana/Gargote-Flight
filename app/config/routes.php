@@ -238,8 +238,10 @@ $router->group('', function (Router $router) use ($app) {
 		]);
 	});
 
-	Flight::group('/api/v1', function () {
-		Flight::route('GET /commandes', [CommandeControllerV1::class, 'index']);
-		Flight::route('GET /commandes/@id', [CommandeControllerV1::class, 'show']);
-	});
+	
+	// Flight::group('/api/v1', function () {
+	// 	Flight::route('GET /commandes', [CommandeControllerV1::class, 'index']);
+	// 	Flight::route('GET /commandes/@id', [CommandeControllerV1::class, 'show']);
+	// });
+	
 }, [SecurityHeadersMiddleware::class]);

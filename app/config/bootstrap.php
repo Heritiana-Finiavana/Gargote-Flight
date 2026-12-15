@@ -51,6 +51,7 @@ $router = $app->router();
  * that will handle the request.
  */
 require('routes.php');
+require(__DIR__ . '/../api/routes.php');
 
 // Détection de la langue (/fr ou /en) avant le routage FlightPHP
 if (php_sapi_name() !== 'cli') {
