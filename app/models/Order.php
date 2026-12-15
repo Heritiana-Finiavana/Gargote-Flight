@@ -510,4 +510,50 @@ class Order
         }
     }
 
+
+    public static function valider(array $data, bool $isUpdate = false): array
+    {
+        $erreurs = [];
+
+        // 1. table_number : obligatoire en création, non vide si fourni en mise à jour
+        $hasTable = array_key_exists('table_number', $data);
+        if (!$isUpdate || $hasTable) {
+            $tableNumber = trim((string) ($data['table_number'] ?? ''));
+            if ($tableNumber === '') {
+                $erreurs['table_number'] = 'obligatoire';
+            }
+        }
+
+        // 2. date_order : format AAAA-MM-JJ
+        $hasDate = array_key_exists('date_order', $data);
+        if (!$isUpdate || ($hasDate && $data['date_order'] !== null && $data['date_order'] !== '')) {
+            $dateOrder = trim((string) ($data['date_order'] ?? ''));
+            $dt = \DateTime::createFromFormat('Y-m-d', $dateOrder);
+            if ($dateOrder === '' || !$dt || $dt->format('Y-m-d') !== $dateOrder) {
+                $erreurs['date_order'] = 'date au format AAAA-MM-JJ attendue';
+            }
+        }
+
+        // 3. status : doit appartenir à la liste autorisée self::STATUSES
+        if (array_key_exists('status', $data) && $data['status'] !== null && $data['status'] !== '') {
+            $status = strtoupper(trim((string) $data['status']));
+            if (!array_key_exists($status, self::STATUSES)) {
+                $erreurs['status'] = 'statut invalide';
+            }
+        } elseif (!$isUpdate && isset($data['status']) && $data['status'] === '') {
+            $erreurs['status'] = 'statut invalide';
+        }
+
+        // 4. customer_id : optionnel, mais doit être un entier positif si renseigné
+        if (array_key_exists('customer_id', $data) && $data['customer_id'] !== null && $data['customer_id'] !== '') {
+            if (filter_var($data['customer_id'], FILTER_VALIDATE_INT) === false || (int) $data['customer_id'] <= 0) {
+                $erreurs['customer_id'] = 'entier positif attendu';
+            }
+        }
+
+        return $erreurs;
+    }
+
+
+
 }
