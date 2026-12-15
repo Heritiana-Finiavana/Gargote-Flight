@@ -161,7 +161,7 @@ class Order
         $params = [];
 
         if (!empty($filters['overdue'])) {
-            
+
             $where = [
                 self::buildOverdueWhere(date('Y-m-d'), $params),
             ];
@@ -380,4 +380,134 @@ class Order
             throw $e;
         }
     }
+
+    public static function update(int $id, array $data, ?int $userId = null): bool
+    {
+        $db = Flight::db();
+        $curStmt = $db->prepare(
+            'SELECT id, customer_id, table_number, status, date_order
+             FROM orders
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        $curStmt->execute([':id' => $id]);
+        $current = $curStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$current) {
+            return false;
+        }
+
+        $tableNumber = array_key_exists('table_number', $data)
+            ? trim((string) $data['table_number'])
+            : (string) $current['table_number'];
+
+        $customerId = array_key_exists('customer_id', $data)
+            ? (!empty($data['customer_id']) ? (int) $data['customer_id'] : null)
+            : (!empty($current['customer_id']) ? (int) $current['customer_id'] : null);
+
+        $dateOrder = array_key_exists('date_order', $data)
+            ? trim((string) $data['date_order'])
+            : (string) $current['date_order'];
+
+        $newStatus = array_key_exists('status', $data) && $data['status'] !== null
+            ? strtoupper(trim((string) $data['status']))
+            : null;
+
+        if ($tableNumber === '' || $dateOrder === '') {
+            return false;
+        }
+
+        if ($newStatus !== null && !array_key_exists($newStatus, self::STATUSES)) {
+            return false;
+        }
+
+        $statusChanged = $newStatus !== null && $newStatus !== (string) $current['status'];
+        if ($statusChanged && !self::canTransition((string) $current['status'], $newStatus)) {
+            return false;
+        }
+
+        $startedTx = !$db->inTransaction();
+        if ($startedTx) {
+            $db->beginTransaction();
+        }
+
+        try {
+            $stmt = $db->prepare(
+                'UPDATE orders
+                 SET customer_id = :customer_id,
+                     table_number = :table_number,
+                     date_order = :date_order
+                 WHERE id = :id AND deleted_at IS NULL'
+            );
+            $stmt->execute([
+                ':customer_id'  => $customerId,
+                ':table_number' => $tableNumber,
+                ':date_order'   => $dateOrder,
+                ':id'           => $id,
+            ]);
+
+            if ($statusChanged) {
+                $statusStmt = $db->prepare(
+                    'UPDATE orders SET status = :status WHERE id = :id AND deleted_at IS NULL'
+                );
+                $statusStmt->execute([
+                    ':status' => $newStatus,
+                    ':id'     => $id,
+                ]);
+
+                self::recordStatusHistory($id, (string) $current['status'], $newStatus, $userId);
+            }
+
+            if ($startedTx) {
+                $db->commit();
+            }
+            return true;
+        } catch (\Throwable $e) {
+            if ($startedTx && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+
+    public static function delete(int $id): bool
+    {
+        $db = Flight::db();
+        $curStmt = $db->prepare(
+            'SELECT id FROM orders WHERE id = :id AND deleted_at IS NULL'
+        );
+        $curStmt->execute([':id' => $id]);
+
+        if ($curStmt->fetchColumn() === false) {
+            return false;
+        }
+
+        $startedTx = !$db->inTransaction();
+        if ($startedTx) {
+            $db->beginTransaction();
+        }
+
+        try {
+            $db->prepare('DELETE FROM orders_lines WHERE order_id = :order_id')
+               ->execute([':order_id' => $id]);
+
+            $db->prepare('DELETE FROM order_status_history WHERE order_id = :order_id')
+               ->execute([':order_id' => $id]);
+
+            $stmt = $db->prepare('DELETE FROM orders WHERE id = :id');
+            $stmt->execute([':id' => $id]);
+
+            if ($startedTx) {
+                $db->commit();
+            }
+
+            return $stmt->rowCount() > 0;
+        } catch (\Throwable $e) {
+            if ($startedTx && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
 }
