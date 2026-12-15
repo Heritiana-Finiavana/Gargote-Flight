@@ -1,8 +1,13 @@
 <?php
 
+use app\api\Reponse;
 use app\api\v1\CommandeControllerV1;
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes',      [CommandeControllerV1::class, 'index']);
     Flight::route('GET /commandes/@id',  [CommandeControllerV1::class, 'show']);
+
+    Flight::map('notFound', function () {
+        Reponse::erreur('Route introuvable', 404);
+    });
 });

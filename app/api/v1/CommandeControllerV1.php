@@ -8,6 +8,7 @@ use app\models\Plat;
 use app\models\Stock;
 use app\utils\AuditLogger;
 use app\utils\Validator;
+use app\api\Reponse;
 use Flight;
 
 class CommandeControllerV1
@@ -55,20 +56,7 @@ class CommandeControllerV1
 
         $result = Order::paginate($filters, $page, $perPage);
 
-        Flight::json([
-            'data' => [
-                'orders' => $result['items'],
-                // 'pagination' => [
-                //     'current_page' => $page,
-                //     'per_page' => $perPage,
-                //     'total' => $result['total'] ?? 0,
-                //     'total_pages' => $result['total_pages'] ?? 0,
-                // ],
-                // 'filters' => $filters,
-                // 'period' => $period,
-                // 'statuses' => Order::STATUSES,
-            ]
-        ]);
+        Reponse::ok($result['items'], 200);
     }
 
 
@@ -79,11 +67,7 @@ class CommandeControllerV1
         $order = Order::findWithLines($id);
 
         if (!$order) {
-            Flight::json([
-                'success' => false,
-                'message' => "Commande #{$id} introuvable."
-            ], 404);
-
+            Reponse::erreur("Commande introuvable " . $id, 200);
             return;
         }
 

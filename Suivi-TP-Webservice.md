@@ -16,7 +16,7 @@
 | 0      | Préparation                      | Fait    | 5mn               | e2b83a4             |
 | 1      | Isoler le modèle                 | Fait    | 0mn               | e2b83a4             |
 | 2      | Première route API v1            | Fait    | 10m               | cbf58c9             |
-| 3      | Codes HTTP et erreurs JSON       | À faire |                   |                     |
+| 3      | Codes HTTP et erreurs JSON       | Fait    | 5mn               | 7268038             |
 | 4      | POST, PUT, DELETE                | À faire |                   |                     |
 | 5      | Validation et format d'erreur v1 | À faire |                   |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
@@ -63,6 +63,21 @@ Content-Type: application/json
 
 ```
 (commande + réponse)
+
+ curl -i http://localhost:8000/api/v1/commandes/99
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:00:34 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=dd3c611c43af179bca19f013d9193368; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=be68a405bd; expires=Wed, 15 Dec 2027 14:00:34 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+{"erreur":"Commande introuvable 99"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
