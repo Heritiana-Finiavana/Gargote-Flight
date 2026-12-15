@@ -19,27 +19,12 @@
 | 2      | Première route API v1           | Fait     | 10m                | 18bacc2             |
 | 3      | Codes HTTP et erreurs JSON       | Fait     | 5mn                |                     |
 | 4      | POST, PUT, DELETE                | Fait     | 20mn               | 974068c             |
-| 5      | Validation et format d'erreur v1 | À faire |                    |                     |
+| 5      | Validation et format d'erreur v1 | À faire | 20mn               | f6a9c83             |
 | 6      | Pourquoi versionner (exercice)   | En cours |                    |                     |
 | 7      | Version 2                        | À faire |                    |                     |
 | 8      | Dépréciation de la v1          | À faire |                    |                     |
 | 9      | Documentation                    | À faire |                    |                     |
 | 10     | Facultatif                       | À faire |                    |                     |
-
-```
-974068c
-
-```
-
-```
-974068c
-
-```
-
-```
-974068c
-
-```
 
 ---
 
@@ -71,8 +56,6 @@ Permissions-Policy: geolocation=()
 Content-Type: application/json
 
 {"data":{"orders":[{"id":7,"table_number":"Table 5","status":"EN_ATTENTE","date_order":"2026-12-15","customer_name":"Rakoto Jean","user_name":null,"total_amount":40000,"lines_count":2},{"id":6,"table_number":"Table 1","status":"EN_ATTENTE","date_order":"2026-12-15","customer_name":"Andry Nirina","user_name":"Administrateur","total_amount":14500,"lines_count":2}]}}
-
-
 ```
 
 ### Partie 3 — 404 JSON
@@ -117,12 +100,133 @@ sandih@sandih-UX303UA:~ ➜
 
 ```
 (commandes + codes de statut obtenus)
+
+POST : 
+
+curl -i -X POST http://localhost:8000/api/v1/commandes   -H "Content-Type: application/json"   -d '{
+    "table_number": "T05",
+    "date_order": "2026-12-15",
+    "lines": [
+      {
+        "plat_id": 1,
+        "quantity": 2,
+        "unit_price": 7500
+      }
+    ]
+  }'
+
+  
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 12:06:26 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: PHPSESSID=9471h2lvusf1j6hpiir8vdhide; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=3bf105f427; expires=Wed, 15 Dec 2027 18:06:26 GMT; Max-Age=31557600; path=/; HttpOnly
+Location: /api/v1/commandes/11
+Content-Type: application/json
+
+{"id":11,"customer_id":null,"user_id":null,"table_number":"T05","status":"EN_ATTENTE",
+"date_order":"2026-12-15","customer_name":null,"customer_phone":null,"customer_email":null,
+"user_name":null,"lines":[{"id":20,"plat_id":1,"quantity":2,"unit_price":7500,"line_total":15000,"plat_name":"Ravitoto sy Henakisoa"}],"total_amount":15000}
+
+
+
+PUT : 
+
+PUT http://localhost:8000/api/v1/commandes/6   -H "Content-Type: application/json"   -d '{
+    "table_number": "T08",
+    "date_order": "2026-12-15",
+    "status": "EN_PREPARATION"
+  }'
+
+  
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 12:46:59 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: PHPSESSID=71rmq4vu6l1oruqs3vq4ald3q9; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=abdd5e92cd; expires=Wed, 15 Dec 2027 18:46:59 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"id":6,"customer_id":null,"user_id":null,"table_number":"T08","status":"EN_PREPARATION",
+"date_order":"2026-12-15","customer_name":null,"customer_phone":null,"customer_email":null,
+"user_name":null,"lines":[{"id":15,"plat_id":1,"quantity":2,"unit_price":7500,"line_total":15000,"plat_name":"Ravitoto sy Henakisoa"}],"total_amount":15000}
+
+
+
+DELETE : 
+
+DELETE http://localhost:8000/api/v1/commandes/6
+
+HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 12:47:50 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: PHPSESSID=ua43449ae55cb2ulrr01tjab8i; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=2b15c9250a; expires=Wed, 15 Dec 2027 18:47:50 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
 ```
 
 ### Partie 5 — Validation (400)
 
 ```
 (commande + réponse)
+
+
+Test POST :
+
+POST http://localhost:8000/api/v1/commandes  
+-H "Content-Type: application/json"  
+-d '{"table_number":"","date_order":"2026-12-15","lines":[{"plat_id":1,"quantity":1,"unit_price":7500}]}'
+
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 12:03:50 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: PHPSESSID=knkpho1hq9fi6ivajv2s5iicc0; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=6265baadc4; expires=Wed, 15 Dec 2027 18:03:50 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"table_number : obligatoire"}
+
+
+
+
+Test PUT : 
+
+curl -i -X PUT http://localhost:8000/api/v1/commandes/6   
+-H "Content-Type: application/json"   -d '{"status":"INEXISTANT"}'
+
+
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 12:02:58 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: PHPSESSID=mbl9crrvn5v04rbj447oglqq67; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: tracy-session=1a78132aa5; expires=Wed, 15 Dec 2027 18:02:58 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"status : statut invalide"}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
