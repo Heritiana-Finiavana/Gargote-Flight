@@ -2,6 +2,7 @@
 
 use app\api\Reponse;
 use app\api\v1\CommandeControllerV1;
+use app\api\v2\CommandeControllerV2;
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes',      [CommandeControllerV1::class, 'index']);
@@ -13,4 +14,8 @@ Flight::group('/api/v1', function () {
     Flight::map('notFound', function () {
         Reponse::erreur('Route introuvable', 404);
     });
+});
+
+Flight::group('/api/v2', function () {
+    Flight::route('GET /commandes', [CommandeControllerV2::class, 'index']);
 });

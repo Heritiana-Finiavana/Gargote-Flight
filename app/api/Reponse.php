@@ -15,4 +15,21 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+
+    public static function paginated(
+        array $data,
+        int $page,
+        int $limite,
+        int $total,
+        int $code = 200
+    ): void {
+        Flight::json([
+            'data' => $data,
+            'meta' => [
+                'page' => $page,
+                'limite' => $limite,
+                'total' => $total
+            ]
+        ], $code);
+    }
 }
