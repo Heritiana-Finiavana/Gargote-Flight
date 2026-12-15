@@ -9,23 +9,27 @@ Deux versions cohabitent actuellement :
 
 ---
 
-## 1. Liste des routes
+## 1. Tableau récapitulatif des URLs (v1 et v2)
 
 ### Version 1 (`/api/v1`) — Dépréciée
 
-| Verbe    | Adresse                  | Description                                 | Codes de retour     |
-| -------- | ------------------------ | ------------------------------------------- | ------------------- |
-| `GET`    | `/api/v1/commandes`      | Liste des commandes (sans enveloppe `meta`) | `200`               |
-| `GET`    | `/api/v1/commandes/{id}` | Détail d'une commande, lignes et historique | `200`               |
-| `POST`   | `/api/v1/commandes`      | Création d'une commande avec ses lignes     | `201`, `400`        |
-| `PUT`    | `/api/v1/commandes/{id}` | Mise à jour d'une commande et de son statut | `200`, `400`, `404` |
-| `DELETE` | `/api/v1/commandes/{id}` | Suppression logique d'une commande          | `204`, `400`, `404` |
+| Verbe    | URL                      | Description                                 | Codes de retour     | Statut                  |
+| -------- | ------------------------ | ------------------------------------------- | ------------------- | ----------------------- |
+| `GET`    | `/api/v1/commandes`      | Liste des commandes (sans enveloppe `meta`) | `200`               | Dépréciée (implémentée) |
+| `GET`    | `/api/v1/commandes/{id}` | Détail d'une commande, lignes et historique | `200`               | Dépréciée (implémentée) |
+| `POST`   | `/api/v1/commandes`      | Création d'une commande avec ses lignes     | `201`, `400`        | Dépréciée (implémentée) |
+| `PUT`    | `/api/v1/commandes/{id}` | Mise à jour d'une commande et de son statut | `200`, `400`, `404` | Dépréciée (implémentée) |
+| `DELETE` | `/api/v1/commandes/{id}` | Suppression logique d'une commande          | `204`, `400`, `404` | Dépréciée (implémentée) |
 
 ### Version 2 (`/api/v2`) — Courante
 
-| Verbe | Adresse             | Description                                              | Codes de retour |
-| ----- | ------------------- | -------------------------------------------------------- | --------------- |
-| `GET` | `/api/v2/commandes` | Liste paginée et filtrée des commandes (`data` + `meta`) | `200`           |
+| Verbe    | URL                      | Description                                                              | Codes de retour     | Statut        |
+| -------- | ------------------------ | ------------------------------------------------------------------------ | ------------------- | ------------- |
+| `GET`    | `/api/v2/commandes`      | Liste paginée et filtrée des commandes (`data` + `meta`)                 | `200`               | Implémentée   |
+| `GET`    | `/api/v2/commandes/{id}` | Détail d'une commande au format v2 (`data` + montant structuré)          | `200`, `404`        | À implémenter |
+| `POST`   | `/api/v2/commandes`      | Création d'une commande avec erreurs détaillées champ par champ (`champs`) | `201`, `400`      | À implémenter |
+| `PUT`    | `/api/v2/commandes/{id}` | Mise à jour d'une commande et de son statut avec validation v2           | `200`, `400`, `404` | À implémenter |
+| `DELETE` | `/api/v2/commandes/{id}` | Suppression logique d'une commande                                       | `204`, `400`, `404` | À implémenter |
 
 > Toute route ou version inconnue (ex. `GET /api/v9/commandes`) retourne un code HTTP `404` avec `{"erreur": "Route introuvable"}`.
 
