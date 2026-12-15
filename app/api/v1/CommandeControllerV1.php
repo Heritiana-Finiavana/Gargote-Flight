@@ -213,6 +213,5 @@ class CommandeControllerV1
         }
 
         Reponse::ok(['message' => 'Commande supprimée avec succès'], 204);
-
     }
 }
