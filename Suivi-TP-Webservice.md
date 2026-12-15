@@ -11,19 +11,35 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé                         | Statut   | Temps passé (min) | Commit (hash court) |
-| ------ | -------------------------------- | -------- | ----------------- | ------------------- |
-| 0      | Préparation                      | Fait     | 5mn               | e2b83a4             |
-| 1      | Isoler le modèle                 | Fait     | 0mn               | e2b83a4             |
-| 2      | Première route API v1            | Fait     | 10m               | 18bacc2             |
-| 3      | Codes HTTP et erreurs JSON       | Fait     | 5mn               |                     |
-| 4      | POST, PUT, DELETE                | En cours |                   |                     |
-| 5      | Validation et format d'erreur v1 | À faire  |                   |                     |
-| 6      | Pourquoi versionner (exercice)   | En cours |                   |                     |
-| 7      | Version 2                        | À faire  |                   |                     |
-| 8      | Dépréciation de la v1            | À faire  |                   |                     |
-| 9      | Documentation                    | À faire  |                   |                     |
-| 10     | Facultatif                       | À faire  |                   |                     |
+
+| Partie | Intitulé                        | Statut   | Temps passé (min) | Commit (hash court) |
+| -------- | ---------------------------------- | ---------- | -------------------- | --------------------- |
+| 0      | Préparation                     | Fait     | 5mn                | e2b83a4             |
+| 1      | Isoler le modèle                | Fait     | 0mn                | e2b83a4             |
+| 2      | Première route API v1           | Fait     | 10m                | 18bacc2             |
+| 3      | Codes HTTP et erreurs JSON       | Fait     | 5mn                |                     |
+| 4      | POST, PUT, DELETE                | Fait     | 20mn               | 974068c             |
+| 5      | Validation et format d'erreur v1 | À faire |                    |                     |
+| 6      | Pourquoi versionner (exercice)   | En cours |                    |                     |
+| 7      | Version 2                        | À faire |                    |                     |
+| 8      | Dépréciation de la v1          | À faire |                    |                     |
+| 9      | Documentation                    | À faire |                    |                     |
+| 10     | Facultatif                       | À faire |                    |                     |
+
+```
+974068c
+
+```
+
+```
+974068c
+
+```
+
+```
+974068c
+
+```
 
 ---
 
@@ -125,14 +141,15 @@ sandih@sandih-UX303UA:~ ➜
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| #   | Changement                                       | Compatible ou cassant | Justification (1 phrase)                                                                                          |
-| --- | ------------------------------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 1   | Ajouter le champ `email`                         | Compatible            | L'ajout d'un champ ne perturbe pas les clients existants qui ignorent les champs supplémentaires.                 |
-| 2   | Renommer `date_cmd` en `date_commande`           | Cassant               | Les clients qui utilisent date_cmd ne trouveront plus ce champ dans la réponse.                                   |
-| 3   | Passer `montant` à un objet `{valeur, devise}`   | Cassant               | Le type de montant change et les clients qui attendent un nombre ne pourront plus le traiter correctement.        |
-| 4   | Ajouter le paramètre facultatif `?statut=`       | Compatible            | Les anciens clients peuvent continuer à envoyer leurs requêtes sans utiliser ce nouveau paramètre.                |
-| 5   | Entourer la liste d'un objet `{ "data": [...] }` | Cassant               | La structure JSON change et les clients qui attendent directement un tableau ne pourront plus le lire.            |
-| 6   | Renvoyer 404 au lieu d'une liste vide            | Cassant               | Les clients qui attendent un statut HTTP 200 pour une liste vide risquent de traiter la réponse comme une erreur. |
+
+| # | Changement                                       | Compatible ou cassant | Justification (1 phrase)                                                                                           |
+| --- | -------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1 | Ajouter le champ `email`                         | Compatible            | L'ajout d'un champ ne perturbe pas les clients existants qui ignorent les champs supplémentaires.                 |
+| 2 | Renommer `date_cmd` en `date_commande`           | Cassant               | Les clients qui utilisent date_cmd ne trouveront plus ce champ dans la réponse.                                   |
+| 3 | Passer `montant` à un objet `{valeur, devise}`  | Cassant               | Le type de montant change et les clients qui attendent un nombre ne pourront plus le traiter correctement.         |
+| 4 | Ajouter le paramètre facultatif `?statut=`      | Compatible            | Les anciens clients peuvent continuer à envoyer leurs requêtes sans utiliser ce nouveau paramètre.              |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant               | La structure JSON change et les clients qui attendent directement un tableau ne pourront plus le lire.             |
+| 6 | Renvoyer 404 au lieu d'une liste vide            | Cassant               | Les clients qui attendent un statut HTTP 200 pour une liste vide risquent de traiter la réponse comme une erreur. |
 
 ---
 
@@ -159,24 +176,26 @@ Oui un tableau vide est une json valide
 
 ## 5. Test de non-régression de la v1
 
-| Appel testé              | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
-| ------------------------ | ----------------------------------------------- | --------------------------- |
-| Liste                    |                                                 |                             |
-| Un élément               |                                                 |                             |
-| Élément inexistant (404) |                                                 |                             |
-| Création                 |                                                 |                             |
-| Validation (400)         |                                                 |                             |
-| Suppression              |                                                 |                             |
+
+| Appel testé               | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
+| ---------------------------- | --------------------------------------------------- | ------------------------------ |
+| Liste                      |                                                   |                              |
+| Un élément               |                                                   |                              |
+| Élément inexistant (404) |                                                   |                              |
+| Création                  |                                                   |                              |
+| Validation (400)           |                                                   |                              |
+| Suppression                |                                                   |                              |
 
 ---
 
 ## 6. Difficultés rencontrées
 
+
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
-| ------ | ---------- | --------------------------------------------- |
-|        |            |                                               |
-|        |            |                                               |
-|        |            |                                               |
+| -------- | ------------- | ------------------------------------------------- |
+|        |             |                                                 |
+|        |             |                                                 |
+|        |             |                                                 |
 
 ---
 
@@ -184,11 +203,12 @@ Oui un tableau vide est une json valide
 
 L'IA est autorisée. Notez chaque usage significatif.
 
+
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
-| ------ | ------------- | ------------------------- | --------------------------------------------------- | ---------------------------------------- |
-|        |               |                           |                                                     |                                          |
-|        |               |                           |                                                     |                                          |
-|        |               |                           |                                                     |                                          |
+| -------- | ---------------- | ------------------------------ | --------------------------------------------------------- | ------------------------------------------- |
+|        |                |                              |                                                         |                                           |
+|        |                |                              |                                                         |                                           |
+|        |                |                              |                                                         |                                           |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -198,10 +218,11 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 ## 8. Répartition du travail dans le binôme
 
+
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
-| ------ | -------------------------------- | -------------------------------------- |
-|        |                                  |                                        |
-|        |                                  |                                        |
+| -------- | ------------------------------------ | ----------------------------------------- |
+|        |                                    |                                         |
+|        |                                    |                                         |
 
 ---
 
